@@ -1,0 +1,10 @@
+[
+ {"words":[{"w":"were","t":0.0},{"w":"never","t":0.5},{"w":"meant","t":1.0}]},
+ {"words":[{"w":"to","t":2.0},{"w":"stay","t":2.5,"accent":true}]},
+ {"words":[{"w":"so","t":4.0},{"w":"I","t":4.5},{"w":"stayed","t":5.0,"accent":true},{"w":"anyway","t":5.5}]},
+ {"words":[{"w":"burning","t":6.0},{"w":"every","t":6.5},{"w":"bridge","t":7.0},{"w":"down","t":7.5}]},
+ {"words":[{"w":"and","t":8.0},{"w":"it","t":8.5},{"w":"felt","t":9.0},{"w":"like","t":9.5}]},
+ {"words":[{"w":"flying","t":10.0,"accent":true},{"w":"don't","t":11.0},{"w":"stop","t":11.5}]},
+ {"words":[{"w":"burn","t":12.0},{"w":"it","t":12.5},{"w":"all","t":13.0,"accent":true},{"w":"down","t":13.5}]},
+ {"words":[{"w":"and","t":14.0},{"w":"we","t":14.5}]}
+]
