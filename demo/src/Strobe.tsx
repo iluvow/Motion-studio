@@ -5,10 +5,13 @@ import kicksEn from './kicks2.json';
 import dataKo from './strobe_ko.json';
 import kicksKo from './kicks_ko.json';
 import dataBi from './strobe_bi.json';
+import dataSong from './strobe_song.json';
+import kicksSong from './kicks_song.json';
 
 // 레퍼런스: 흑↔백 반전 스트로브 타이포 (작은 문장 쌓기 → 거대한 단어 펀치 → ♪ 간주 → 반복)
 const LEAD = 1 / 30;
-type Ev = {t: number; kind: string; en?: string; ko?: string};
+type Ev = {t: number; kind: string; en?: string; ko?: string; ru?: string; flip?: boolean};
+const isCyr = (s?: string) => !!s && /[\u0400-\u04FF]/.test(s);
 const isKo = (s?: string) => !!s && /[가-힣]/.test(s) && true;
 
 const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -21,14 +24,18 @@ const useFonts = () => {
       new FontFace('PB', `url(${staticFile('pret-bold.woff2')})`).load(),
       new FontFace('PX', `url(${staticFile('pret-xbold.woff2')})`).load(),
       new FontFace('PK', `url(${staticFile('pret-black.woff2')})`).load(),
+      new FontFace('Osw', `url(${staticFile('osw-lat.woff2')})`, {unicodeRange: 'U+0000-00FF'}).load(),
+      new FontFace('Osw', `url(${staticFile('osw-cyr.woff2')})`, {unicodeRange: 'U+0400-04FF'}).load(),
+      new FontFace('Int', `url(${staticFile('int-lat.woff2')})`, {unicodeRange: 'U+0000-00FF'}).load(),
+      new FontFace('Int', `url(${staticFile('int-cyr.woff2')})`, {unicodeRange: 'U+0400-04FF'}).load(),
     ]).then((fs) => { fs.forEach((f) => document.fonts.add(f)); continueRender(h); });
   }, [h]);
 };
 
-export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi'}> = ({variant = 'en'}) => {
+export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi' | 'song'; silent?: boolean}> = ({variant = 'en', silent = false}) => {
   useFonts();
-  const data = variant === 'bi' ? dataBi : variant === 'ko' ? dataKo : dataEn;
-  const kicks = variant === 'en' ? kicksEn : kicksKo;
+  const data = variant === 'song' ? dataSong : variant === 'bi' ? dataBi : variant === 'ko' ? dataKo : dataEn;
+  const kicks = variant === 'song' ? kicksSong : variant === 'en' ? kicksEn : kicksKo;
   const events = data.events as Ev[];
   const frame = useCurrentFrame();
   const {fps, width: W, height: H} = useVideoConfig();
@@ -39,7 +46,8 @@ export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi'}> = ({variant = 'en'
   events.forEach((e, i) => { if (tt >= e.t) idx = i; });
   const ev = idx >= 0 ? events[idx] : null;
   const since = ev ? tt - ev.t : 0;
-  const dark = idx % 2 === 0;                       // 이벤트마다 극성 반전 (첫 이벤트 = 검정)
+  const flips = events.slice(0, idx + 1).filter((e) => e.flip !== false).length;
+  const dark = flips % 2 === 1;                     // flip 이벤트마다 극성 반전 (첫 이벤트 = 검정)
 
   const lastKick = [...kicks.kicks].filter((k) => k <= t).pop();
   const dk = lastKick === undefined ? 9 : t - lastKick;
@@ -48,17 +56,19 @@ export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi'}> = ({variant = 'en'
   const fg = dark ? '#fff' : '#000';
   const glow = dark ? 'none' : '0 0 40px rgba(255,255,255,0.95), 0 0 90px rgba(255,255,255,0.7)';
 
-  const main = ev?.kind === 'giant' || ev?.kind === 'small' || ev?.kind === 'big' ? (ev.en ?? ev.ko ?? '') : '';
+  const main = ev?.kind === 'giant' || ev?.kind === 'small' || ev?.kind === 'big' ? (ev.ru ?? ev.en ?? ev.ko ?? '') : '';
   const koMain = isKo(main);
+  const cyr = isCyr(main);
+  const hasSub = !!ev?.ko && !!(ev?.en || ev?.ru);
   let body: React.ReactNode = null;
   if (ev?.kind === 'giant') {
-    body = <div style={{fontFamily: koMain ? 'PK' : 'Anton', fontSize: H * (koMain ? 1.15 : 1.25), lineHeight: 1, color: fg, opacity: 0.88, textTransform: 'lowercase', whiteSpace: 'nowrap', transform: 'translateX(-10%)'}}>{main}</div>;
+    body = <div style={{fontFamily: koMain ? 'PK' : cyr ? 'Osw' : 'Anton', fontSize: H * (koMain ? 1.15 : 1.25), lineHeight: 1, color: fg, opacity: 0.88, textTransform: cyr ? 'uppercase' : 'lowercase', whiteSpace: 'nowrap', transform: 'translateX(-10%)'}}>{main}</div>;
   } else if (ev?.kind === 'small') {
     const sz = H * 0.05;
     body = (
-      <div style={{textAlign: 'center', color: fg}}>
-        <div style={{fontFamily: 'PB', fontSize: sz * (koMain ? 1.15 : 1), letterSpacing: '-0.01em'}}>{main}</div>
-        {ev.en && ev.ko && <div style={{fontFamily: 'PB', fontSize: sz * 1.02, marginTop: sz * 0.6, opacity: 0.92}}>{ev.ko}</div>}
+      <div style={{textAlign: 'center', color: fg, width: '88%', lineHeight: 1.3}}>
+        <div style={{fontFamily: cyr ? 'Int' : 'PB', fontSize: sz * (koMain ? 1.15 : 1), letterSpacing: '-0.01em'}}>{main}</div>
+        {hasSub && <div style={{fontFamily: 'PB', fontSize: sz * 1.02, marginTop: sz * 0.6, opacity: 0.92}}>{ev.ko}</div>}
       </div>
     );
   } else if (ev?.kind === 'big') {
@@ -67,8 +77,8 @@ export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi'}> = ({variant = 'en'
     const pop = interpolate(since, [0, 0.1], [1.06, 1], {extrapolateRight: 'clamp'});
     body = (
       <div style={{textAlign: 'center', color: fg, transform: `scale(${pop})`}}>
-        <div style={{fontFamily: koMain ? 'PK' : 'Anton', fontSize: size, lineHeight: 1.05, textTransform: 'uppercase', textShadow: glow, letterSpacing: koMain ? '-0.05em' : '0.005em'}}>{main}</div>
-        {ev.en && ev.ko && <div style={{fontFamily: 'PX', fontSize: H * (W > H ? 0.075 : 0.04), marginTop: H * 0.025, opacity: 0.9, textShadow: glow}}>{ev.ko}</div>}
+        <div style={{fontFamily: koMain ? 'PK' : cyr ? 'Osw' : 'Anton', fontSize: size, lineHeight: 1.05, textTransform: 'uppercase', textShadow: glow, letterSpacing: koMain ? '-0.05em' : '0.005em'}}>{main}</div>
+        {hasSub && <div style={{fontFamily: 'PX', fontSize: H * (W > H ? 0.075 : 0.04), marginTop: H * 0.025, opacity: 0.9, textShadow: glow}}>{ev.ko}</div>}
       </div>
     );
   } else if (ev?.kind === 'note') {
@@ -78,7 +88,7 @@ export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi'}> = ({variant = 'en'
 
   return (
     <AbsoluteFill style={{background: `rgb(${lum},${lum},${lum})`, alignItems: 'center', justifyContent: 'center'}}>
-      <Audio src={staticFile(variant === 'en' ? 'track2.wav' : 'track_ko.wav')} />
+      {!silent && <Audio src={staticFile(variant === 'song' ? 'song.wav' : variant === 'en' ? 'track2.wav' : 'track_ko.wav')} />}
       {body}
     </AbsoluteFill>
   );

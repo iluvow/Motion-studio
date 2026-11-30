@@ -13,5 +13,7 @@ export const Root: React.FC = () => (
     <Composition id="StrobeKoV" component={Strobe} defaultProps={{variant: 'ko' as const}} durationInFrames={Math.round(FPS * 15.3)} fps={FPS} width={1080} height={1920} />
     <Composition id="StrobeBi43" component={Strobe} defaultProps={{variant: 'bi' as const}} durationInFrames={Math.round(FPS * 15.3)} fps={FPS} width={1080} height={810} />
     <Composition id="StrobeBiV" component={Strobe} defaultProps={{variant: 'bi' as const}} durationInFrames={Math.round(FPS * 15.3)} fps={FPS} width={1080} height={1920} />
+    <Composition id="Song43" component={Strobe} defaultProps={{variant: 'song' as const, silent: false}} durationInFrames={Math.round(FPS * 23.97)} fps={FPS} width={1080} height={810} />
+    <Composition id="SongV" component={Strobe} defaultProps={{variant: 'song' as const, silent: false}} durationInFrames={Math.round(FPS * 23.97)} fps={FPS} width={1080} height={1920} />
   </>
 );
