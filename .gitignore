@@ -1,0 +1,15 @@
+node_modules
+dist
+.DS_Store
+.env
+
+# Ignore the output video from Git but not videos you import into src/.
+out
+
+# third-party / generated media: fetched by scripts/fetch-assets.sh (see CREDITS)
+public/assets/
+public/songs/*/audio.*
+public/songs/demo/
+.work/
+songs/*/work/
+__pycache__/
