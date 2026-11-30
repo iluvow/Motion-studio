@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {AbsoluteFill, Audio, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, OffthreadVideo, Img, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import lyrics from './lyrics.json';
 import beats from './beats.json';
 
@@ -38,7 +38,7 @@ const Line: React.FC<{words: W[]; t: number; opacity: number; kickGlow: number; 
   </div>
 );
 
-export const Lyric: React.FC = () => {
+export const Lyric: React.FC<{bg?: string | null}> = ({bg}) => {
   useFont();
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -53,6 +53,14 @@ export const Lyric: React.FC = () => {
   const size = 124;
   return (
     <AbsoluteFill style={{background: '#030206'}}>
+      {bg && (
+        <AbsoluteFill style={{transform: `scale(${1 + 0.06 * (frame / 450)})`}}>
+          {/\.(png|jpe?g|webp)$/i.test(bg)
+            ? <Img src={staticFile(bg)} style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(0.42) saturate(0.85)'}} />
+            : <OffthreadVideo src={staticFile(bg)} muted style={{width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(0.42) saturate(0.85)'}} />}
+        </AbsoluteFill>
+      )}
+      {bg && <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,0.6) 100%)'}} />}
       <Audio src={staticFile('track.wav')} />
       <Line words={lyrics[li].words as W[]} t={t} opacity={lineOp} kickGlow={kickGlow} size={size} />
     </AbsoluteFill>
