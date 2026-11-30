@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {AbsoluteFill, Audio, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Img, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import dataEn from './strobe.json';
 import kicksEn from './kicks2.json';
 import dataKo from './strobe_ko.json';
@@ -10,6 +10,8 @@ import kicksSong from './kicks_song.json';
 
 // 레퍼런스: 흑↔백 반전 스트로브 타이포 (작은 문장 쌓기 → 거대한 단어 펀치 → ♪ 간주 → 반복)
 const LEAD = 1 / 30;
+const EMOJI_START = 11.48;   // 7번째 줄 시작
+const EMOJI_FRAMES = 50;     // 10fps 루프
 type Ev = {t: number; kind: string; en?: string; ko?: string; ru?: string; flip?: boolean; style?: string; words?: {w: string; t: number}[]};
 const isCyr = (s?: string) => !!s && /[\u0400-\u04FF]/.test(s);
 const isKo = (s?: string) => !!s && /[가-힣]/.test(s) && true;
@@ -112,6 +114,10 @@ export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi' | 'song'; silent?: b
     <AbsoluteFill style={{background: `rgb(${lum},${lum},${lum})`, alignItems: 'center', justifyContent: 'center'}}>
       {!silent && <Audio src={staticFile(variant === 'song' ? 'song.wav' : variant === 'en' ? 'track2.wav' : 'track_ko.wav')} />}
       {body}
+      {variant === 'song' && tt >= EMOJI_START && (
+        <Img src={staticFile(`emoji/${Math.floor((tt - EMOJI_START) * 10) % EMOJI_FRAMES}.png`)}
+          style={{position: 'absolute', bottom: H * 0.06, left: '50%', width: W * 0.3, transform: 'translateX(-50%)'}} />
+      )}
     </AbsoluteFill>
   );
 };
