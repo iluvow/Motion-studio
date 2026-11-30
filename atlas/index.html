@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>동아시아 대체역사 아틀라스</title>
+<style>
+:root{--bg:#0a1020;--ink:#e9eef7;--mute:#8d9bb3;--card:#121a2c;--card2:#18223a;--line:#25304a;--accent:#7cb0ff;--male:#5b8def;--female:#e8708c;--shadow:0 10px 30px rgba(0,0,0,.45)}
+@media (prefers-color-scheme:light){:root{--bg:#e9eef6;--ink:#152033;--mute:#5b6a82;--card:#ffffff;--card2:#f2f5fa;--line:#d6deea;--accent:#2a6fdb;--shadow:0 10px 30px rgba(20,40,80,.18)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#map.grab{cursor:grabbing}
+.top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
+.top>*{pointer-events:auto}
+.title{font-size:12px;color:rgba(255,255,255,.75);font-weight:600;letter-spacing:-.01em;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.year{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5);font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.badge{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#f0b44a;color:#241600;vertical-align:8px;opacity:0;transition:opacity .2s}
+.badge.on{opacity:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
+.chip{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;transition:transform .12s,border-color .15s,color .15s}
+.chip:active{transform:scale(.95)}
+.chip.on{border-color:var(--accent);color:var(--accent)}
+#legend{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 78px);display:flex;flex-direction:column;gap:4px;z-index:4}
+#legend button{display:flex;align-items:center;gap:7px;background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:9px;padding:4px 9px 4px 7px;font-size:12px;cursor:pointer;transition:opacity .25s,transform .12s}
+#legend button:active{transform:scale(.96)}
+#legend i{width:10px;height:10px;border-radius:3px;flex:none}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 78px);transform:translate(-50%,-8px);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;padding:8px 12px;font-size:13px;max-width:min(420px,70vw);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:6}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast b{color:var(--accent);margin-right:6px}
+/* timeline */
+#tl{position:fixed;left:0;right:0;bottom:0;z-index:7;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 14px calc(env(safe-area-inset-bottom) + 10px);display:flex;align-items:center;gap:12px}
+#play{width:40px;height:40px;border-radius:50%;border:0;background:var(--accent);color:#fff;flex:none;cursor:pointer;display:grid;place-items:center;transition:transform .12s}
+#play:active{transform:scale(.92)}
+#track{position:relative;flex:1;height:44px;margin:0 10px 0 4px;cursor:pointer;touch-action:none;outline:none}
+#track .rail{position:absolute;left:0;right:0;top:20px;height:4px;border-radius:2px;background:var(--line)}
+#track .fc{position:absolute;top:20px;height:4px;right:0;border-radius:0 2px 2px 0;background:repeating-linear-gradient(90deg,#f0b44a 0 4px,transparent 4px 7px);opacity:.7}
+#track .fill{position:absolute;left:0;top:20px;height:4px;border-radius:2px;background:var(--accent)}
+#track .tk{position:absolute;top:13px;width:2px;height:6px;margin-left:-1px;background:var(--mute);border-radius:1px;opacity:.7}
+#track .tk.big{height:8px;top:11px;background:var(--ink)}
+#track .thumb{position:absolute;top:12px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.4);border:3px solid var(--accent)}
+#track .lab{position:absolute;top:30px;font-size:10px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+#track:focus-visible .thumb{outline:2px solid var(--accent);outline-offset:3px}
+/* sheet */
+#sheet{position:fixed;z-index:6;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+#grab{flex:none;padding:6px 16px 0;touch-action:none;cursor:grab}
+#grab .h{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+.shead{display:flex;align-items:center;gap:10px}
+.shead .dot{width:12px;height:12px;border-radius:4px;flex:none}
+.shead h2{margin:0;font-size:18px;letter-spacing:-.02em}
+.shead .sub{font-size:12px;color:var(--mute);margin-top:1px}
+.shead .x{margin-left:auto;border:0;background:var(--card2);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;color:var(--mute);flex:none}
+.tabs{display:flex;gap:4px;margin:10px -4px 0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:none;padding:8px 10px;font-size:14px;color:var(--mute);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--accent);font-weight:700}
+#body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 20px;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--card2);border-radius:12px;padding:10px 12px}
+.stat .k{font-size:12px;color:var(--mute)}
+.stat .v{font-size:20px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:2px}
+.stat .d{font-size:11px;color:var(--mute);margin-top:1px;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--mute);margin:10px 0 0;line-height:1.5}
+.rel{font-size:13px;line-height:1.55;margin-top:12px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--card2);border-radius:0 10px 10px 0}
+.row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.row:active{background:var(--card2)}
+.row .n{flex:1;display:flex;align-items:center;gap:8px;font-weight:600}
+.row .n i{width:10px;height:10px;border-radius:3px}
+.row .c{width:74px;text-align:right;font-variant-numeric:tabular-nums}
+.row.hd{color:var(--mute);font-size:11px;cursor:default}
+.row.hd:active{background:none}
+h3{font-size:13px;margin:16px 0 6px;color:var(--mute);font-weight:600}
+h3:first-child{margin-top:0}
+.chart{width:100%;display:block;touch-action:pan-y}
+.chart text{font-size:10px;fill:var(--mute);font-family:inherit}
+.chart .vt{font-size:12px;fill:var(--ink);font-weight:700}
+.mchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.mchips button{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer}
+.mchips button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.bar{height:6px;border-radius:3px;margin-top:4px}
+.ev{display:flex;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;transition:opacity .2s}
+.ev:active{background:var(--card2)}
+.ev .y{font-weight:800;width:42px;flex:none;font-variant-numeric:tabular-nums}
+.ev .t{font-size:14px;font-weight:600}
+.ev .wl{display:inline-block;margin-top:6px;font-size:12px;color:var(--accent);text-decoration:none}
+.ev .ds{font-size:12px;color:var(--mute);margin-top:2px;line-height:1.45}
+.ev.fut{opacity:.45}
+.ev.cur .y{color:var(--accent)}
+.pyrleg{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:4px}
+.pyrleg b{font-weight:700}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;z-index:9;background:var(--bg);transition:opacity .4s}
+/* mobile sheet */
+@media (max-width:899px){
+ #sheet{left:0;right:0;border-radius:18px 18px 0 0;border-bottom:0;transition:height .32s cubic-bezier(.2,.8,.2,1)}
+ #sheet.drag{transition:none}
+ .chips{max-width:58vw}
+ .chip{padding:6px 10px;font-size:12px}
+ .year{font-size:30px}
+ #legend button{font-size:11px;padding:3px 8px 3px 6px}
+ #toast{left:auto;right:12px;transform:translate(0,-8px);max-width:58vw}
+ #toast.on{transform:translate(0,0)}
+}
+@media (min-width:900px){
+ #sheet{right:12px;top:12px;width:380px;border-radius:16px}
+ #grab{cursor:default}#grab .h{display:none}
+ #grab{padding-top:14px}
+ .top{right:404px}
+ #toast{left:calc(50% - 196px)}
+}
+.chip{text-decoration:none}
+#warbtn{color:var(--ink)}
+</style>
+</head>
+<body>
+<canvas id="map" aria-label="지구본 지도"></canvas>
+<div class="top">
+ <div><div class="title">동아시아 대체역사 아틀라스</div><div class="year"><span id="yr">2026</span><span class="badge" id="fcb">전망</span></div></div>
+ <div class="chips" id="focus">
+  <button class="chip on" data-f="jp">일본</button><button class="chip" data-f="kr">한국</button><button class="chip" data-f="ea">동아시아</button><button class="chip" id="spin">자전</button><button class="chip on" id="citybtn">도시</button><a class="chip" id="warbtn" href="war.html">⚔ 전선 지도</a>
+ </div>
+</div>
+<div id="legend"></div>
+<div id="toast"></div>
+<div id="sheet">
+ <div id="grab"><div class="h"></div>
+  <div class="shead"><span class="dot" id="sdot"></span><div style="min-width:0"><h2 id="sname">동아시아 개관</h2><div class="sub" id="ssub"></div></div><button class="x" id="sx" aria-label="선택 해제">×</button></div>
+  <div class="tabs" id="tabs"></div>
+ </div>
+ <div id="body"></div>
+</div>
+<div id="tl">
+ <button id="play" aria-label="재생"><svg width="16" height="16" viewBox="0 0 16 16" id="pico"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+ <div id="track" role="slider" tabindex="0" aria-label="연도" aria-valuemin="1945" aria-valuemax="2050"><div class="rail"></div><div class="fc" id="fc"></div><div class="fill" id="fill"></div><div class="thumb" id="thumb"></div></div>
+</div>
+<div id="load">지도를 불러오는 중…</div>
+<script src="d3-array.min.js"></script>
+<script src="d3-geo.min.js"></script>
+<script>
+(function(){
+'use strict';
+var YMIN=1945,YMAX=2050,YNOW=2026,D0=1950;
+/* ---------- 시나리오 정의 ---------- */
+var GROUPS={N0:['hokkai','aomori','iwate','miyagi','akita','yamagata','fukushima','niigata','ibaraki','tochigi','gunma','east_tokyo'],KT:['tokyo','saitama','chiba','kanagawa','yamanashi'],CB:['toyama','ishikawa','fukui','nagano','gifu','shizuoka','aichi'],KK:['mie','shiga','kyoto','osaka','hyogo','nara','wakayama'],CH:['tottori','shimane','okayama','hiroshima','yamaguchi'],SH:['tokushima','kagawa','ehime','kochi'],KY:['fukuoka','saga','nagasaki','kumamoto','oita','miyazaki','kagoshima'],OK:['okinawa']};
+var A={N0:'n',KT:'kt',CB:'cb',KK:'kk',CH:'w',KY:'w',SH:'sh',OK:'o'};
+function ext(o,p){var r={};for(var k in o)r[k]=o[k];for(k in p)r[k]=p[k];return r;}
+var ERAS=[
+ {id:'e1945',from:1945,to:1949,m:A},
+ {id:'e1950',from:1950,to:1974,m:A,x:{chiba:'n'}},
+ {id:'e1975',from:1975,to:1994,m:ext(A,{KT:'s',CB:'s',KK:'s'}),x:{chiba:'n'}},
+ {id:'e1995',from:1995,to:2004,m:ext(A,{KT:'s',CB:'s',KK:'s'})},
+ {id:'e2005',from:2005,to:2050,m:ext(A,{KT:'s',CB:'s',KK:'s',CH:'s',KY:'k'})}];
+var U2G={};for(var g in GROUPS)GROUPS[g].forEach(function(u){U2G[u]=g;});
+function eraOf(y){y=Math.floor(y);for(var i=0;i<ERAS.length;i++)if(y>=ERAS[i].from&&y<=ERAS[i].to)return ERAS[i];return ERAS[ERAS.length-1];}
+function stOf(u,e){return (e.x&&e.x[u])||e.m[U2G[u]];}
+var PRE75='1975년 이전 수치는 훗날 남일본이 되는 지역(간토·주부·긴키·주고쿠) 전체 합산 추정치입니다.';
+var SD={
+ n:{nm:'북일본',c:'#d65a43',dk:'north',lp:[141.2,40.2],sub:function(y){return y<1949?'소련 점령지':y<1975?'일본전쟁 · 공산 진영':'핵보유 추정 · 남일본과 휴전 대치';},rel:'1974년 휴전 이후 평화조약 없이 대치. 동도쿄를 쥐고 있어 남일본 수도권과 사실상 맞닿아 있습니다.'},
+ kt:{nm:'간토국',c:'#4d8de2',dk:'south',lp:[139.4,35.75],note:PRE75,sub:function(y){return y<1949?'미국 점령지':'일본전쟁 남측 진영';},rel:'남측 3국 중 최전선. 1950년 지바를 잃고 도쿄가 전선 도시가 됩니다.'},
+ cb:{nm:'주부국',c:'#71aef0',dk:'south',lp:[137.4,36.1],note:PRE75,sub:function(y){return y<1949?'미국 점령지':'일본전쟁 남측 진영';},rel:'간토·긴키와 함께 남측 진영. 1975년 통합으로 남일본이 됩니다.'},
+ kk:{nm:'긴키국',c:'#3168c0',dk:'south',lp:[135.6,34.7],note:PRE75,sub:function(y){return y<1949?'미국 점령지':'일본전쟁 남측 진영';},rel:'오사카 중심의 남측 경제권. 1975년 통합.'},
+ s:{nm:'남일본',c:'#3f82d6',dk:'south',lp:[137,35.7],note2:'2005년 이전 수치에는 아직 편입 전인 주고쿠가 포함된 합산 추정치입니다.',sub:function(y){return y<2005?'1975년 통합 · 북일본과 휴전':'2005년 통일 · 양당 양극화';},rel:'북일본과 휴전 상태, 규슈(1978)·시코쿠(1983)와 무력충돌 이후 상호 혐오가 깊습니다. 수도권 3,150만이 전체의 절반을 차지합니다.'},
+ w:{nm:'서일본',c:'#dba43f',dk:'kyushu',lp:[131.6,33.4],note:'수치는 규슈 지역만 집계했습니다(주고쿠 제외).',sub:function(y){return y<1949?'영국 점령지':'영국 후견 · 남측과 별도 노선';},rel:'영국이 규슈와 주고쿠를 묶어 관할. 2005년 주고쿠가 남일본에 넘어가며 규슈만 남습니다.'},
+ k:{nm:'규슈',c:'#dba43f',dk:'kyushu',lp:[130.9,32.6],sub:function(y){return y<2008?'영국 후견국 · 통합 거부':'후견국 이탈 후 경제 붕괴';},rel:'1978년 남일본과 무력충돌. 영국이 떠난 뒤 "버림받았다"는 정서와 반(反)남일본 감정이 함께 커졌습니다.'},
+ sh:{nm:'시코쿠',c:'#9c74da',dk:'shikoku',lp:[133.5,33.7],sub:function(y){return y<1949?'중화민국 점령지':y<1998?'중화민국 후견 · 통합 거부':'후견 축소 후 쇠퇴';},rel:'1983년 남일본과 무력충돌. 중화민국의 지원이 줄면서 고립과 인구 유출이 이어집니다.'},
+ o:{nm:'오키나와',c:'#7f969b',dk:null,lp:[127.9,26.4],sub:function(y){return y<1972?'미국 관할':'중립 지대';},rel:'1972년 중립화. 어느 진영에도 속하지 않습니다.'},
+ KOR:{nm:'한국',c:'#2fa57b',dk:'korea',lp:[127.8,37.0],sub:function(y){return y<1948?'미군정 · 분단 없음':y<1987?'통일 한국 · 개발독재 고도성장':'민주화 · 민주진영 동아시아 1위';},rel:'미국 지원이 집중된 동아시아 민주진영의 중심. 일본 대신 지역 제조·금융 허브 역할을 맡습니다.'}
+};
+var DK=[['korea','한국','#2fa57b'],['south','남일본','#3f82d6'],['north','북일본','#d65a43'],['kyushu','규슈','#dba43f'],['shikoku','시코쿠','#9c74da']];
+var INC={korea:{1950:250,1955:400,1960:650,1965:1100,1970:2200,1975:4800,1980:9000,1985:12500,1990:23000,1995:33000,1998:29000,2000:34000,2010:42000,2020:46000,2026:48000,2050:60000},
+ south:{1950:200,1960:450,1970:1200,1980:5000,1990:13000,2000:17000,2010:21000,2020:24000,2026:25500,2050:30000},
+ north:{1950:200,1960:500,1970:1200,1980:2500,1990:3500,1995:2000,2010:5000,2026:9000,2050:11000},
+ kyushu:{1950:250,1970:1500,1980:6000,1990:14000,2000:19000,2008:20000,2012:14000,2026:15600,2050:17000},
+ shikoku:{1950:200,1970:1200,1980:4500,1990:10000,1998:11000,2005:8000,2026:9400,2050:9500}};
+var EVENTS=[
+ [1945,'일본 항복 · 6개국 분할 점령','소련·미국·영국·중화민국이 일본을 나눠 점령. 한반도는 미군이 단독 점령해 분단을 피합니다.',[137,37],1],
+ [1948,'통일 대한민국 수립','한반도 전체를 아우르는 단일 정부가 들어섭니다.',[127.5,36.5],1],
+ [1949,'일본전쟁 발발','북측(공산)과 남측 3국·후견국 진영이 맞붙습니다.',[138.5,37],1],
+ [1950,'북일본, 지바 점령','도쿄가 최전선 도시가 됩니다.',[140.1,35.6],0],
+ [1953,'1차 정전','격전기가 끝나고 국지전·소모전으로 바뀝니다.',[139,36.5],0],
+ [1962,'한국 경제개발계획','미국 지원과 개발독재로 고도성장이 시작됩니다.',[127.5,36.5],0],
+ [1965,'일본전쟁 재격화','1972년까지 다시 대규모 교전.',[139,36.5],0],
+ [1966,'긴키 반란 · 호쿠리쿠 연결','1966.03 오사카 반란(긴키 인민공화국), 1966.11 북측이 쓰루가에서 반군과 연결해 남측이 둘로 갈립니다.',[136.1,35.4],1,1],
+ [1967,'호쿠리쿠 회랑 절단','1967.01–09 남측·미·영 연합이 회랑을 끊고 호쿠리쿠를 되찾습니다. 보소 탈환 시도는 실패합니다.',[136.6,36.0],0,1],
+ [1970,'오사카 항복','1970.02 반란이 끝나고 단바·와카사 잔존 거점만 남습니다.',[135.5,34.7],0,1],
+ [1972,'오키나와 중립화','미국 관할이 끝나고 중립 지대가 됩니다.',[127.9,26.4],0],
+ [1974,'일본전쟁 휴전','평화조약 없는 휴전. 25년 전쟁이 멈춥니다.',[139,37],1],
+ [1975,'남일본 출범','간토·주부·긴키 3국이 통합합니다.',[137,35.7],1],
+ [1978,'남일본–규슈 충돌','통합 압박에 규슈가 무력으로 맞섭니다.',[131,33],1],
+ [1983,'남일본–시코쿠 충돌','시코쿠도 무력으로 통합을 거부합니다.',[133.5,33.7],1],
+ [1987,'한국 민주화','개발독재가 끝나고 민주주의로 이행합니다.',[127.5,36.5],0],
+ [1991,'북일본 인구 정점','이후 경제 위기와 탈출 행렬이 이어집니다.',[141,40],0],
+ [1995,'도쿄 사태','지바가 남일본에 넘어오고, 동도쿄는 북일본에 남습니다.',[139.9,35.7],1],
+ [1998,'중화민국, 시코쿠 지원 축소','시코쿠 경제가 기울기 시작합니다.',[133.5,33.7],0],
+ [2005,'남일본 통일','주고쿠까지 편입. 규슈·시코쿠만 남습니다.',[133,34.8],1],
+ [2008,'영국, 규슈 철수','후견국이 떠나며 규슈 경제가 무너집니다.',[130.9,32.8],1],
+ [2023,'남일본 출산율 0.67','역대 최저를 기록합니다.',[137,35.7],0],
+ [2026,'현재','',[134,36],0]];
+var REL={};
+/* ---------- 상태 ---------- */
+var S={year:YNOW,sel:null,tab:'ov',metric:'pop',hide:{},playing:false};
+var D=null,units=[],world=[],lines={},kor=null;
+/* ---------- 유틸 ---------- */
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function sv(dk,m,y){var a=D[dk].s[m];y=clamp(y,D0,YMAX);var i=Math.min(Math.floor(y-D0),a.length-1),t=y-D0-i,b=a[Math.min(i+1,a.length-1)];return a[i]+(b-a[i])*t;}
+function inc(dk,y){var t=INC[dk],ks=Object.keys(t).map(Number);y=clamp(y,ks[0],ks[ks.length-1]);for(var i=0;i<ks.length-1;i++)if(y<=ks[i+1]){var u=(y-ks[i])/(ks[i+1]-ks[i]);return Math.exp(Math.log(t[ks[i]])*(1-u)+Math.log(t[ks[i+1]])*u);}return t[ks[ks.length-1]];}
+function val(dk,m,y){return m==='inc'?inc(dk,y):sv(dk,m,y);}
+function fPop(v){v=Math.round(v);return v>=10000?Math.floor(v/10000)+'억 '+(v%10000).toLocaleString('ko-KR')+'만':v.toLocaleString('ko-KR')+'만';}
+var MET={pop:{nm:'인구',f:fPop,z:1},tfr:{nm:'출산율',f:function(v){return v.toFixed(2);}},p65:{nm:'65세 이상',f:function(v){return v.toFixed(1)+'%';}},median:{nm:'중위연령',f:function(v){return Math.round(v)+'세';}},e0:{nm:'기대수명',f:function(v){return v.toFixed(1)+'세';}},inc:{nm:'1인당 소득',f:function(v){return '$'+(v>=10000?(v/1000).toFixed(1)+'k':Math.round(v/10)*10+'');},log:1},births:{nm:'출생아',f:function(v){return (v/10).toFixed(1)+'만';},z:1}};
+function hex2rgb(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
+function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+function $(id){return document.getElementById(id);}
+var mobile=function(){return innerWidth<900;};
+/* ---------- 지구본 ---------- */
+var cv=$('map'),ctx=cv.getContext('2d');
+var proj=d3.geoOrthographic().clipAngle(90).precision(0.4).rotate([-137,-37,0]);
+var path=d3.geoPath(proj,ctx),W=0,H=0,dpr=1,base=1,k=2.6,kT=2.6,cy=0,cyT=0,cx=0,cxT=0;
+var dirty=true,yDirty=true,vel=null,flyA=null,spin=false,lastT=0;
+var ucol={},utgt={};
+function resize(){dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);base=Math.min(W,H)*0.45;layoutSheet(true);dirty=true;}
+function viewCenter(){ // 시트를 피한 지도 중심
+ var tl=$('tl').offsetHeight;if(mobile()){var sh=sheetH;return [W/2,(H-tl-sh)/2+8];}
+ return [(W-404)/2,(H-tl)/2];}
+function draw(){
+ proj.translate([cx,cy]).scale(base*k);
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ var r=base*k;
+ // 대기광
+ var gl=ctx.createRadialGradient(cx,cy,r*0.96,cx,cy,r*1.12);gl.addColorStop(0,'rgba(110,160,255,.35)');gl.addColorStop(1,'rgba(110,160,255,0)');
+ ctx.fillStyle=gl;ctx.beginPath();ctx.arc(cx,cy,r*1.12,0,7);ctx.fill();
+ var oc=ctx.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);oc.addColorStop(0,'#1d4f86');oc.addColorStop(1,'#0b223f');
+ ctx.beginPath();path({type:'Sphere'});ctx.fillStyle=oc;ctx.fill();
+ ctx.beginPath();path(grat);ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=.6;ctx.stroke();
+ var e=eraOf(S.year);
+ for(var i=0;i<world.length;i++){var w=world[i];ctx.beginPath();path(w.g);
+  if(w.id==='KOR'){ctx.fillStyle=SD.KOR.c;ctx.globalAlpha=S.sel&&S.sel!=='KOR'?.55:1;}else{ctx.fillStyle='#3a4859';ctx.globalAlpha=1;}
+  ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='rgba(8,14,26,.7)';ctx.lineWidth=.5;ctx.stroke();}
+ for(i=0;i<units.length;i++){var u=units[i],c=ucol[u.id],st=stOf(u.id,e);ctx.beginPath();path(u.g);
+  ctx.fillStyle='rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')';ctx.globalAlpha=S.sel&&S.sel!==st?.55:1;ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(8,14,26,.28)';ctx.lineWidth=.35;ctx.stroke();}
+ var L=lines[e.id];if(L){ctx.beginPath();path(L);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=Math.min(2,.8+k*.12);ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([]);}
+ if(S.sel){ctx.beginPath();if(S.sel==='KOR')path(kor.g);else units.forEach(function(u){if(stOf(u.id,e)===S.sel)path(u.g);});
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.lineJoin='round';ctx.stroke();}
+ // 입체감 음영
+ var sh=ctx.createRadialGradient(cx-r*.3,cy-r*.35,r*.2,cx,cy,r);sh.addColorStop(0,'rgba(255,255,255,.05)');sh.addColorStop(.7,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,8,24,.45)');
+ ctx.beginPath();path({type:'Sphere'});ctx.fillStyle=sh;ctx.fill();
+ ctx.beginPath();path({type:'Sphere'});ctx.strokeStyle='rgba(150,190,255,.35)';ctx.lineWidth=1;ctx.stroke();
+ // 라벨
+ if(k>1.4){var pres=presentStates(e).concat(['KOR']);var ctr=proj.invert([cx,cy]);ctx.textAlign='center';ctx.textBaseline='middle';
+  var fs=Math.round(clamp(9+k*.9,11,15));ctx.font='700 '+fs+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif';
+  var PR=['KOR','n','s','kt','kk','cb','w','k','sh','o'],boxes=[];
+  PR.forEach(function(key){if(pres.indexOf(key)<0)return;var p=lp(key,e);if(d3.geoDistance(p,ctr)>1.2)return;var xy=proj(p);if(!xy)return;
+   var tw=ctx.measureText(SD[key].nm).width,bx=[xy[0]-tw/2-3,xy[1]-fs/2-2,xy[0]+tw/2+3,xy[1]+fs/2+2];
+   if(boxes.some(function(q){return bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1];}))return;boxes.push(bx);
+   ctx.globalAlpha=S.sel&&S.sel!==key?.7:1;ctx.lineWidth=3.5;ctx.strokeStyle='rgba(6,12,24,.75)';ctx.lineJoin='round';ctx.strokeText(SD[key].nm,xy[0],xy[1]);ctx.fillStyle='#fff';ctx.fillText(SD[key].nm,xy[0],xy[1]);ctx.globalAlpha=1;});}
+ drawCities(e);
+}
+/* 한국 도시 레이어 — 인구 단위 만 명, 연도 사이는 로그 보간(2026 이후는 정체 가정) */
+var CITIES=[['서울',126.98,37.57,{1950:150,1975:520,2000:900,2026:1050}],['부산',129.08,35.18,{1950:60,1975:260,2000:430,2026:520}],['평양',125.75,39.02,{1950:55,1975:200,2000:380,2026:430}],['인천',126.70,37.46,{1950:35,1975:140,2000:290,2026:350}],['대구',128.60,35.87,270],['울산',129.31,35.54,190],['함흥·흥남',127.54,39.92,180],['대전',127.38,36.35,175],['광주',126.85,35.16,160],['수원',127.03,37.26,150],['창원·마산',128.68,35.23,150],['개성',126.55,37.97,140],['신의주',124.40,40.10,{1950:15,1975:25,2000:70,2026:130}],['남포',125.40,38.74,115],['청진',129.77,41.80,110]];
+var CGEN={1950:.1,1975:.45,2000:.8,2026:1},cityOn=true;
+function cityPop(c,y){var t=typeof c[3]==='number'?{1950:c[3]*CGEN[1950],1975:c[3]*CGEN[1975],2000:c[3]*CGEN[2000],2026:c[3]}:c[3],ks=[1950,1975,2000,2026];y=clamp(y,1950,2026);for(var i=0;i<3;i++)if(y<=ks[i+1]){var u=(y-ks[i])/(ks[i+1]-ks[i]);return Math.exp(Math.log(t[ks[i]])*(1-u)+Math.log(t[ks[i+1]])*u);}return t[2026];}
+function drawCities(e){if(!cityOn||k<2.2)return;var ctr=proj.invert([cx,cy]);ctx.textAlign='center';ctx.textBaseline='middle';var boxes=[],fs=11;ctx.font='600 '+fs+'px system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif';
+ var yy=Math.min(S.year,2026);
+ CITIES.map(function(c){return [c,cityPop(c,yy)];}).sort(function(a,b){return b[1]-a[1];}).forEach(function(it){var c=it[0],pop=it[1];if(d3.geoDistance([c[1],c[2]],ctr)>1.2)return;var xy=proj([c[1],c[2]]);if(!xy)return;
+  var rad=clamp(Math.sqrt(pop)*.22*Math.sqrt(k/2.6),2,9);ctx.beginPath();ctx.arc(xy[0],xy[1],rad,0,7);ctx.fillStyle='rgba(255,255,255,.92)';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(8,14,26,.8)';ctx.stroke();
+  if(k<3.2&&pop<300)return;var txt=c[0]+' '+(pop>=100?Math.round(pop):pop.toFixed(0))+'만';var tw=ctx.measureText(txt).width,bx=[xy[0]-tw/2-3,xy[1]-rad-fs-4,xy[0]+tw/2+3,xy[1]-rad+1];
+  if(boxes.some(function(q){return bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1];}))return;boxes.push(bx);
+  ctx.lineWidth=3;ctx.strokeStyle='rgba(6,12,24,.8)';ctx.lineJoin='round';ctx.strokeText(txt,xy[0],xy[1]-rad-fs/2-1);ctx.fillStyle='#fff';ctx.fillText(txt,xy[0],xy[1]-rad-fs/2-1);});}
+var grat=d3.geoGraticule10();
+function lp(key,e){if(key==='s'&&e.id!=='e2005')return [137.6,35.9];return SD[key].lp;}
+function presentStates(e){var seen={},out=[];units.forEach(function(u){var s=stOf(u.id,e);if(!seen[s]){seen[s]=1;out.push(s);}});return out;}
+function setTargets(){var e=eraOf(S.year);units.forEach(function(u){utgt[u.id]=hex2rgb(SD[stOf(u.id,e)].c);if(!ucol[u.id])ucol[u.id]=utgt[u.id].slice();});}
+function loop(t){
+ var dt=Math.min(50,t-(lastT||t));lastT=t;
+ if(yDirty){yDirty=false;onYear();}
+ if(flyA){var u=clamp((t-flyA.t0)/flyA.dur,0,1),q=ease(u);proj.rotate([flyA.r0[0]+flyA.dl*q,flyA.r0[1]+(flyA.r1[1]-flyA.r0[1])*q,0]);k=kT=flyA.k0+(flyA.k1-flyA.k0)*q;dirty=true;if(u>=1)flyA=null;}
+ else if(vel&&!drag){var r=proj.rotate();proj.rotate([r[0]+vel[0]*dt,clamp(r[1]+vel[1]*dt,-85,85),0]);var f=Math.pow(.94,dt/16);vel[0]*=f;vel[1]*=f;dirty=true;if(Math.abs(vel[0])+Math.abs(vel[1])<.0008)vel=null;}
+ else if(spin&&!drag){r=proj.rotate();proj.rotate([r[0]+dt*.012,r[1],0]);dirty=true;}
+ if(Math.abs(kT-k)>.001){k+=(kT-k)*(1-Math.pow(.78,dt/16));dirty=true;}
+ var vc=viewCenter();cxT=vc[0];cyT=vc[1];if(Math.abs(cyT-cy)>.3||Math.abs(cxT-cx)>.3){var a=1-Math.pow(.8,dt/16);cy+=(cyT-cy)*a;cx+=(cxT-cx)*a;dirty=true;}
+ for(var id in utgt){var c=ucol[id],g=utgt[id];if(Math.abs(c[0]-g[0])+Math.abs(c[1]-g[1])+Math.abs(c[2]-g[2])>1.5){for(var j=0;j<3;j++)c[j]+=(g[j]-c[j])*(1-Math.pow(.85,dt/16));dirty=true;}else{c[0]=g[0];c[1]=g[1];c[2]=g[2];}}
+ if(S.playing)playStep(dt);
+ if(dirty){dirty=false;draw();}
+ requestAnimationFrame(loop);}
+function fly(c,z,dur){var r0=proj.rotate();var r1=[-c[0],-c[1]];var dl=((r1[0]-r0[0])%360+540)%360-180;vel=null;flyA={r0:r0,r1:r1,dl:dl,k0:k,k1:z==null?k:z,t0:performance.now(),dur:dur||900};}
+/* ---------- 지구본 조작 ---------- */
+var pts={},drag=null,pinch=null,tapInfo=null,lastTap=0,hist=[];
+cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];flyA=null;vel=null;
+ var ids=Object.keys(pts);
+ if(ids.length===1){drag={x:e.clientX,y:e.clientY,r:proj.rotate()};tapInfo={x:e.clientX,y:e.clientY,t:performance.now()};hist=[[performance.now(),e.clientX,e.clientY]];cv.classList.add('grab');}
+ else if(ids.length===2){var a=pts[ids[0]],b=pts[ids[1]];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),k:k,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],r:proj.rotate()};drag=null;tapInfo=null;}});
+cv.addEventListener('pointermove',function(e){if(!pts[e.pointerId])return;pts[e.pointerId]=[e.clientX,e.clientY];var ids=Object.keys(pts);
+ if(pinch&&ids.length>=2){var a=pts[ids[0]],b=pts[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);k=kT=clamp(pinch.k*d/pinch.d,.7,12);
+  var m=[(a[0]+b[0])/2,(a[1]+b[1])/2],f=57/(base*k);proj.rotate([pinch.r[0]+(m[0]-pinch.m[0])*f,clamp(pinch.r[1]-(m[1]-pinch.m[1])*f,-85,85),0]);dirty=true;return;}
+ if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(tapInfo&&Math.hypot(dx,dy)>6)tapInfo=null;
+ var f2=57/(base*k);proj.rotate([drag.r[0]+dx*f2,clamp(drag.r[1]-dy*f2,-85,85),0]);dirty=true;
+ var now=performance.now();hist.push([now,e.clientX,e.clientY]);while(hist.length>2&&now-hist[0][0]>90)hist.shift();});
+function endPtr(e){if(!pts[e.pointerId])return;delete pts[e.pointerId];var ids=Object.keys(pts);
+ if(pinch){if(ids.length<2){pinch=null;if(ids.length===1){var p=pts[ids[0]];drag={x:p[0],y:p[1],r:proj.rotate()};hist=[];}}return;}
+ if(ids.length===0){cv.classList.remove('grab');
+  if(tapInfo&&e.type==='pointerup'){var now=performance.now();
+   if(now-lastTap<300){lastTap=0;kT=clamp(k*1.8,.7,12);}else{lastTap=now;var r=cv.getBoundingClientRect();select(pick(e.clientX-r.left,e.clientY-r.top),false);}}
+  else if(hist.length>1){var h0=hist[0],h1=hist[hist.length-1],dt=h1[0]-h0[0];if(dt>0&&performance.now()-h1[0]<80){var f=57/(base*k);vel=[(h1[1]-h0[1])/dt*f,-(h1[2]-h0[2])/dt*f];}}
+  drag=null;tapInfo=null;}}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',function(e){e.preventDefault();flyA=null;kT=clamp(kT*Math.exp(-e.deltaY*.0018),.7,12);},{passive:false});
+document.addEventListener('gesturestart',function(e){e.preventDefault();});
+function pick(x,y){var ll=proj.invert([x,y]);if(!ll||d3.geoDistance(ll,proj.invert([cx,cy]))>Math.PI/2)return null;var e=eraOf(S.year);
+ for(var i=0;i<units.length;i++)if(d3.geoContains(units[i].g,ll))return stOf(units[i].id,e);
+ if(kor&&d3.geoContains(kor.g,ll))return 'KOR';return null;}
+var FOC={jp:[[136.5,36.5],2.6],kr:[[127.6,36.4],4.6],ea:[[126,36],1.15]};function zf(){return innerWidth<600?1.55:1;}
+document.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){document.querySelectorAll('[data-f]').forEach(function(x){x.classList.toggle('on',x===b);});var f=FOC[b.dataset.f];fly(f[0],f[1]*zf());};});
+$('citybtn').onclick=function(){cityOn=!cityOn;this.classList.toggle('on',cityOn);dirty=true;};
+$('spin').onclick=function(){spin=!spin;this.classList.toggle('on',spin);};
+/* ---------- 시트 ---------- */
+var sheet=$('sheet'),sheetH=150,snapIdx=0;
+function snaps(){var tl=$('tl').offsetHeight,avail=H-tl;return [Math.min(158,avail*.4),Math.round(avail*.52),Math.round(avail-70)];}
+function layoutSheet(noAnim){var tl=$('tl').offsetHeight;
+ if(mobile()){var s=snaps();snapIdx=clamp(snapIdx,0,2);sheetH=s[snapIdx];sheet.style.bottom=tl+'px';sheet.style.top='auto';sheet.style.height=sheetH+'px';}
+ else{sheet.style.bottom=(tl+12)+'px';sheet.style.height='auto';sheet.style.top='12px';sheetH=0;}
+ dirty=true;}
+(function(){var g=$('grab'),st=null;
+ g.addEventListener('pointerdown',function(e){if(!mobile()||e.target.closest('button'))return;g.setPointerCapture(e.pointerId);st={y:e.clientY,h:sheetH,t:performance.now(),ly:e.clientY,lt:performance.now(),v:0,moved:false};sheet.classList.add('drag');});
+ g.addEventListener('pointermove',function(e){if(!st)return;var s=snaps();var h=clamp(st.h-(e.clientY-st.y),s[0]-30,s[2]+20);if(Math.abs(e.clientY-st.y)>4)st.moved=true;var now=performance.now();st.v=(st.ly-e.clientY)/Math.max(1,now-st.lt);st.ly=e.clientY;st.lt=now;sheetH=h;sheet.style.height=h+'px';dirty=true;});
+ function up(){if(!st)return;sheet.classList.remove('drag');var s=snaps();
+  if(!st.moved){snapIdx=snapIdx===0?1:0;}else{var tgt=sheetH+st.v*180,best=0;for(var i=1;i<3;i++)if(Math.abs(s[i]-tgt)<Math.abs(s[best]-tgt))best=i;snapIdx=best;}
+  st=null;layoutSheet();}
+ g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);})();
+$('sx').onclick=function(){select(null);};
+/* 탭 */
+function tabsFor(){return S.sel&&SD[S.sel].dk?[['ov','개요'],['pyr','인구 피라미드'],['tr','추이'],['cmp','비교'],['ev','연표']]:[['ov','개요'],['cmp','비교'],['ev','연표']];}
+function renderHead(){var s=S.sel?SD[S.sel]:null;$('sname').textContent=s?s.nm:'동아시아 개관';$('sdot').style.background=s?s.c:'var(--accent)';$('sx').style.visibility=s?'visible':'hidden';
+ var T=tabsFor();if(!T.some(function(t){return t[0]===S.tab;}))S.tab='ov';
+ $('tabs').innerHTML=T.map(function(t){return '<button data-t="'+t[0]+'" class="'+(t[0]===S.tab?'on':'')+'">'+t[1]+'</button>';}).join('');
+ $('tabs').querySelectorAll('button').forEach(function(b){b.onclick=function(){S.tab=b.dataset.t;if(mobile()&&snapIdx===0){snapIdx=1;layoutSheet();}renderHead();renderBody();};});}
+var live=[];// 연도 변경 시 갱신할 함수들
+function renderBody(){live=[];var b=$('body');b.innerHTML='';b.scrollTop=0;
+ ({ov:S.sel?ovEntity:ovAll,pyr:tabPyr,tr:tabTrend,cmp:tabCmp,ev:tabEv})[S.tab](b);updLive();}
+function updLive(){$('ssub').textContent=S.sel?SD[S.sel].sub(Math.floor(S.year)):'1945–2026 기록 · 2027–2050 전망';live.forEach(function(f){f(S.year);});}
+function dkName(dk,y){return dk==='south'&&y<1975?'남측 3국':dk==='kyushu'&&y<2005?'서일본(규슈)':DK.filter(function(d){return d[0]===dk;})[0][1];}
+function dkKey(dk,e){var p=presentStates(e);if(dk==='korea')return 'KOR';if(dk==='north')return 'n';if(dk==='shikoku')return 'sh';if(dk==='kyushu')return p.indexOf('k')>=0?'k':'w';return p.indexOf('s')>=0?'s':'kt';}
+function select(key,doFly){if(key===S.sel&&key)return;S.sel=key;dirty=true;renderHead();renderBody();
+ if(key&&mobile()&&snapIdx===0){snapIdx=0;}
+ if(key&&doFly){var e=eraOf(S.year);fly(lp(key,e),Math.max(k,key==='KOR'?4:2.8),800);}}
+/* 개요 */
+function statBox(lab){var d=document.createElement('div');d.className='stat';d.innerHTML='<div class="k">'+lab+'</div><div class="v"></div><div class="d"></div>';return d;}
+function ovEntity(b){var s=SD[S.sel],dk=s.dk;
+ if(!dk){b.innerHTML='<div class="rel">'+s.rel+'</div><p class="note">오키나와는 이 아틀라스에서 별도 인구 모델을 두지 않았습니다.</p>';return;}
+ var g=document.createElement('div');g.className='grid';b.appendChild(g);
+ var M=['pop','tfr','p65','median','e0','inc','births'];var boxes=M.map(function(m){var x=statBox(MET[m].nm);g.appendChild(x);return x;});
+ var dth=statBox('사망자');g.appendChild(dth);
+ var pre=document.createElement('p');pre.className='note';b.appendChild(pre);
+ var rel=document.createElement('div');rel.className='rel';rel.textContent=s.rel;b.appendChild(rel);
+ var nt=document.createElement('p');nt.className='note';nt.textContent=(s.note||'')+' 소득은 명목 달러 기준 대략치입니다.';b.appendChild(nt);
+ live.push(function(y){var yy=Math.max(y,D0);M.forEach(function(m,i){var v=val(dk,m,yy),v0=val(dk,m,Math.max(D0,yy-10));boxes[i].querySelector('.v').textContent=MET[m].f(v);
+   var dd=v-v0,sign=dd>=0?'+':'−';boxes[i].querySelector('.d').textContent=yy-10>=D0?'10년 전 대비 '+sign+(m==='pop'?fPop(Math.abs(dd)):m==='inc'?MET.inc.f(Math.abs(dd)):MET[m].f(Math.abs(dd))):'';});
+  dth.querySelector('.v').textContent=MET.births.f(sv(dk,'deaths',yy));dth.querySelector('.d').textContent='자연증감 '+((sv(dk,'births',yy)-sv(dk,'deaths',yy))>=0?'+':'−')+MET.births.f(Math.abs(sv(dk,'births',yy)-sv(dk,'deaths',yy)));
+  pre.textContent=y<D0?'인구 통계는 1950년부터 집계합니다. 표시 값은 1950년 기준입니다.':(s.note2&&y<2005?s.note2:'');pre.style.display=pre.textContent?'block':'none';});}
+function ovAll(b){var h='<div class="row hd"><span class="n">국가</span><span class="c">인구</span><span class="c">출산율</span><span class="c">1인당 소득</span></div>';
+ b.innerHTML=h+DK.map(function(d){return '<div class="row" data-dk="'+d[0]+'"><span class="n"><i style="background:'+d[2]+'"></i><span class="nm">'+d[1]+'</span></span><span class="c" data-m="pop"></span><span class="c" data-m="tfr"></span><span class="c" data-m="inc"></span></div>';}).join('')+
+ '<p class="note">지도에서 나라를 누르거나 목록을 누르면 상세 수치·인구 피라미드·추이를 볼 수 있습니다. 슬라이더를 끌거나 재생하면 1945년부터 2050년까지 국경과 수치가 함께 바뀝니다.</p><p class="note">모든 수치는 이 시나리오를 위해 새로 추정한 값입니다. 남일본은 1975년 이전엔 훗날의 남일본 지역 합산입니다.</p>';
+ b.querySelectorAll('.row[data-dk]').forEach(function(r){r.onclick=function(){select(dkKey(r.dataset.dk,eraOf(S.year)),true);};});
+ live.push(function(y){var yy=Math.max(y,D0),e=eraOf(y);b.querySelectorAll('.row[data-dk]').forEach(function(r){var dk=r.dataset.dk;r.querySelector('.nm').textContent=dkName(dk,y);
+  r.querySelectorAll('.c').forEach(function(c){c.textContent=MET[c.dataset.m].f(val(dk,c.dataset.m,yy));});});});}
+/* 차트 */
+var NS='http://www.w3.org/2000/svg';
+function el(tag,at,par){var e=document.createElementNS(NS,tag);for(var a in at)e.setAttribute(a,at[a]);if(par)par.appendChild(e);return e;}
+function chart(par,series,m,opt){opt=opt||{};var Wc=Math.max(280,par.clientWidth||320),Hc=opt.h||130,L=40,R=10,T=18,B=20;
+ var svg=el('svg',{viewBox:'0 0 '+Wc+' '+Hc,class:'chart'},par);
+ var lo=Infinity,hi=-Infinity;series.forEach(function(s){for(var y=D0;y<=YMAX;y++){var v=val(s.dk,m,y);if(v<lo)lo=v;if(v>hi)hi=v;}});
+ var lg=MET[m].log;if(MET[m].z)lo=0;else if(!lg){var pad=(hi-lo)*.08;lo-=pad;hi+=pad;}
+ var X=function(y){return L+(y-D0)/(YMAX-D0)*(Wc-L-R);},Y=lg?function(v){return T+(1-(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo)))*(Hc-T-B);}:function(v){return T+(1-(v-lo)/(hi-lo||1))*(Hc-T-B);};
+ el('rect',{x:X(YNOW),y:T,width:X(YMAX)-X(YNOW),height:Hc-T-B,fill:'rgba(240,180,74,.08)'},svg);
+ var ticks=lg?[lo,Math.sqrt(lo*hi),hi]:[lo,(lo+hi)/2,hi];ticks.forEach(function(v){var yy=Y(v);el('line',{x1:L,x2:Wc-R,y1:yy,y2:yy,stroke:'var(--line)','stroke-width':1},svg);var t=el('text',{x:L-5,y:yy+3,'text-anchor':'end'},svg);t.textContent=MET[m].f(v).replace('세','');});
+ [1950,1975,2000,2026,2050].forEach(function(y){var t=el('text',{x:X(y),y:Hc-5,'text-anchor':y===1950?'start':y===2050?'end':'middle'},svg);t.textContent=y;});
+ var dots=[];
+ series.forEach(function(s){var a='',b='';for(var y=D0;y<=YMAX;y++){var p=X(y).toFixed(1)+','+Y(val(s.dk,m,y)).toFixed(1);if(y<=YNOW)a+=(a?'L':'M')+p;if(y>=YNOW)b+=(b?'L':'M')+p;}
+  el('path',{d:a,fill:'none',stroke:s.c,'stroke-width':2,'stroke-linejoin':'round'},svg);el('path',{d:b,fill:'none',stroke:s.c,'stroke-width':2,'stroke-dasharray':'4 3',opacity:.85},svg);
+  dots.push([s,el('circle',{r:4,fill:s.c,stroke:'var(--card)','stroke-width':2},svg)]);});
+ var cur=el('line',{y1:T-4,y2:Hc-B,stroke:'var(--ink)','stroke-width':1,opacity:.5},svg);
+ var vt=el('text',{x:Wc-R,y:11,'text-anchor':'end',class:'vt'},svg);var nt=el('text',{x:L,y:11},svg);nt.textContent=opt.title||'';nt.setAttribute('class','vt');nt.style.fontWeight='600';
+ function upd(y){var yy=clamp(y,D0,YMAX),x=X(yy);cur.setAttribute('x1',x);cur.setAttribute('x2',x);dots.forEach(function(d){d[1].setAttribute('cx',x);d[1].setAttribute('cy',Y(val(d[0].dk,m,yy)));});if(series.length===1)vt.textContent=MET[m].f(val(series[0].dk,m,yy));}
+ // 차트를 문질러 연도 이동
+ var on=false;function at(e){var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*Wc;setYear(Math.round(D0+(x-L)/(Wc-L-R)*(YMAX-D0)));}
+ svg.addEventListener('pointerdown',function(e){on=true;stopPlay();svg.setPointerCapture(e.pointerId);at(e);});svg.addEventListener('pointermove',function(e){if(on)at(e);});
+ svg.addEventListener('pointerup',function(){on=false;});svg.addEventListener('pointercancel',function(){on=false;});
+ live.push(upd);return svg;}
+function tabTrend(b){var s=SD[S.sel];[['pop','인구'],['tfr','합계출산율'],['p65','65세 이상 비율'],['median','중위연령'],['e0','기대수명'],['inc','1인당 소득(로그)']].forEach(function(p){var w=document.createElement('div');w.style.marginBottom='14px';b.appendChild(w);chart(w,[{dk:s.dk,c:s.c}],p[0],{title:p[1],h:124});});
+ var n=document.createElement('p');n.className='note';n.textContent='점선과 노란 영역은 2027년 이후 전망입니다. 그래프를 좌우로 문지르면 연도가 바뀝니다.';b.appendChild(n);}
+function tabCmp(b){var mc=document.createElement('div');mc.className='mchips';b.appendChild(mc);
+ ['pop','tfr','p65','median','e0','inc'].forEach(function(m){var x=document.createElement('button');x.textContent=MET[m].nm;x.className=m===S.metric?'on':'';x.onclick=function(){S.metric=m;renderBody();};mc.appendChild(x);});
+ var lgd=document.createElement('div');lgd.className='mchips';b.appendChild(lgd);
+ DK.forEach(function(d){var x=document.createElement('button');x.innerHTML='<span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+d[2]+';margin-right:5px"></span>'+d[1];x.className=S.hide[d[0]]?'':'on';x.onclick=function(){S.hide[d[0]]=!S.hide[d[0]];renderBody();};lgd.appendChild(x);});
+ var w=document.createElement('div');b.appendChild(w);var ser=DK.filter(function(d){return !S.hide[d[0]];}).map(function(d){return {dk:d[0],c:d[2]};});
+ if(ser.length)chart(w,ser,S.metric,{h:170,title:MET[S.metric].nm});
+ var h=document.createElement('h3');b.appendChild(h);var list=document.createElement('div');b.appendChild(list);
+ live.push(function(y){var yy=clamp(y,D0,YMAX);h.textContent=Math.floor(yy)+'년 순위';var rows=DK.map(function(d){return [d,val(d[0],S.metric,yy)];}).sort(function(a,c){return c[1]-a[1];});var mx=rows[0][1]||1;
+  list.innerHTML=rows.map(function(r,i){return '<div class="row" data-dk="'+r[0][0]+'"><span class="c" style="width:18px;text-align:left;color:var(--mute)">'+(i+1)+'</span><span class="n" style="flex-direction:column;align-items:stretch;gap:0"><span>'+r[0][1]+'</span><span class="bar" style="width:'+Math.max(2,r[1]/mx*100)+'%;background:'+r[0][2]+'"></span></span><span class="c">'+MET[S.metric].f(r[1])+'</span></div>';}).join('');
+  list.querySelectorAll('.row').forEach(function(r){r.onclick=function(){select(dkKey(r.dataset.dk,eraOf(S.year)),true);};});});}
+/* 인구 피라미드 */
+var PMAX={};
+function pyrAt(dk,y){var P=D[dk].pyr;y=clamp(y,D0,YMAX);var y0=Math.floor((y-D0)/5)*5+D0,y1=Math.min(YMAX,y0+5),t=(y-y0)/5,a=P[y0],c=P[y1];return [0,1].map(function(s){return a[s].map(function(v,i){return v+(c[s][i]-v)*t;});});}
+function tabPyr(b){var s=SD[S.sel],dk=s.dk;if(!PMAX[dk]){var mx=0;for(var y in D[dk].pyr)D[dk].pyr[y].forEach(function(a){a.forEach(function(v){if(v>mx)mx=v;});});PMAX[dk]=mx;}
+ var lg=document.createElement('div');lg.className='pyrleg';lg.innerHTML='<span style="color:var(--male)"><b>남</b> <span id="pm"></span></span><span id="pyy" style="color:var(--ink);font-weight:700"></span><span style="color:var(--female)"><span id="pf"></span> <b>여</b></span>';b.appendChild(lg);
+ var Wc=Math.max(280,b.clientWidth-32||320),Hc=300,mid=Wc/2,gap=16,n=21,bh=(Hc-20)/n,half=mid-gap;
+ var svg=el('svg',{viewBox:'0 0 '+Wc+' '+Hc,class:'chart'},b);
+ el('rect',{x:0,y:(n-13)*bh,width:Wc,height:bh*13-bh*3+0,fill:'transparent'},svg);
+ var rm=[],rf=[];for(var i=0;i<n;i++){var yy=(n-1-i)*bh;rm.push(el('rect',{y:yy+.5,height:bh-1,fill:'var(--male)',rx:1.5},svg));rf.push(el('rect',{x:mid+gap,y:yy+.5,height:bh-1,fill:'var(--female)',rx:1.5},svg));
+  if(i%2===0){var t=el('text',{x:mid+8,y:yy+bh/2+3.5,'text-anchor':'middle'},svg);t.textContent=i*5>=100?'100':i*5;}}
+ [65,15].forEach(function(a){var yy=(n-a/5)*bh;el('line',{x1:0,x2:Wc,y1:yy,y2:yy,stroke:'var(--mute)','stroke-dasharray':'2 3',opacity:.5},svg);var t=el('text',{x:Wc-2,y:yy-3,'text-anchor':'end'},svg);t.textContent=a+'세';});
+ var gm=el('path',{fill:'none',stroke:'var(--ink)','stroke-width':1.2,opacity:.55},svg),gf=el('path',{fill:'none',stroke:'var(--ink)','stroke-width':1.2,opacity:.55},svg);
+ var sc=function(v){return v/PMAX[dk]*half;};
+ var ax=el('text',{x:4,y:Hc-4},svg);
+ var cap=document.createElement('p');cap.className='note';cap.textContent='선은 25년 전 모양입니다. 5세 단위, 천 명 기준. 연도 사이는 보간해 부드럽게 이어집니다.';b.appendChild(cap);
+ var sh=document.createElement('div');sh.className='grid';sh.style.marginTop='10px';b.appendChild(sh);var bx=['0–14세','15–64세','65세 이상','중위연령'].map(function(l){var x=statBox(l);sh.appendChild(x);return x;});
+ function outline(arr,left){var d='';for(var i=0;i<n;i++){var x=left?mid-sc(arr[i]):mid+gap+sc(arr[i]),y0=(n-1-i)*bh;d+=(i?'L':'M')+x.toFixed(1)+','+(y0+bh).toFixed(1)+'L'+x.toFixed(1)+','+y0.toFixed(1);}return d;}
+ live.push(function(y){var yy=clamp(y,D0,YMAX),P=pyrAt(dk,yy),tm=0,tf=0;
+  for(var i=0;i<n;i++){var w=sc(P[0][i]);rm[i].setAttribute('x',mid-w);rm[i].setAttribute('width',Math.max(0,w));rf[i].setAttribute('width',Math.max(0,sc(P[1][i])));tm+=P[0][i];tf+=P[1][i];}
+  var yb=yy-25;if(yb>=D0){var Q=pyrAt(dk,yb);gm.setAttribute('d',outline(Q[0],true));gf.setAttribute('d',outline(Q[1],false));}else{gm.setAttribute('d','');gf.setAttribute('d','');}
+  $('pm').textContent=fPop(tm/10);$('pf').textContent=fPop(tf/10);$('pyy').textContent=Math.floor(yy)+(yy>YNOW?' 전망':'');
+  var p14=sv(dk,'p014',yy),p65=sv(dk,'p65',yy);bx[0].querySelector('.v').textContent=p14.toFixed(1)+'%';bx[1].querySelector('.v').textContent=(100-p14-p65).toFixed(1)+'%';bx[2].querySelector('.v').textContent=p65.toFixed(1)+'%';bx[3].querySelector('.v').textContent=Math.round(sv(dk,'median',yy))+'세';
+  bx[2].querySelector('.d').textContent='부양비 '+Math.round(sv(dk,'oadr',yy))+'%';});}
+/* 연표 */
+function tabEv(b){var items=EVENTS.filter(function(e){return e[1]!=='현재';}).map(function(ev){var d=document.createElement('div');d.className='ev';d.innerHTML='<div class="y">'+ev[0]+'</div><div><div class="t">'+ev[1]+'</div><div class="ds">'+ev[2]+'</div>'+(ev[5]?'<a class="wl" href="war.html?t='+ev[0]+'.5" onclick="event.stopPropagation()">전선 지도로 보기 →</a>':'')+'</div>';
+  d.onclick=function(){stopPlay();setYear(ev[0]);fly(ev[3],Math.max(2.4,Math.min(k,5)),900);};b.appendChild(d);return [ev[0],d];});
+ var note=document.createElement('p');note.className='note';note.textContent='연표는 이 대체역사 설정을 바탕으로 정리한 것으로, 언제든 바꿀 수 있습니다.';b.appendChild(note);
+ live.push(function(y){var fy=Math.floor(y),last=null;items.forEach(function(it){it[1].classList.toggle('fut',it[0]>fy);it[1].classList.remove('cur');if(it[0]<=fy)last=it;});if(last)last[1].classList.add('cur');});}
+/* ---------- 범례 ---------- */
+var lastLegend='';
+function renderLegend(){var e=eraOf(S.year),p=presentStates(e).filter(function(x){return x!=='o';}).concat(['KOR']),key=p.join();if(key===lastLegend)return;lastLegend=key;
+ $('legend').innerHTML=p.map(function(s){return '<button data-s="'+s+'"><i style="background:'+SD[s].c+'"></i>'+SD[s].nm+'</button>';}).join('');
+ $('legend').querySelectorAll('button').forEach(function(b){b.onclick=function(){select(b.dataset.s,true);};});}
+/* ---------- 연도 / 타임라인 ---------- */
+var track=$('track');
+function yx(y){return (y-YMIN)/(YMAX-YMIN)*100;}
+(function(){$('fc').style.left=yx(YNOW)+'%';
+ EVENTS.forEach(function(e){if(e[1]==='현재')return;var d=document.createElement('div');d.className='tk'+(e[4]?' big':'');d.style.left=yx(e[0])+'%';track.appendChild(d);});
+ [1945,1975,2005,2026,2050].forEach(function(y){var d=document.createElement('div');d.className='lab';d.style.left=yx(y)+'%';d.textContent=y;if(y===1945)d.style.transform='none';if(y===2050)d.style.transform='translateX(-100%)';track.appendChild(d);});
+ var on=false;function at(e){var r=track.getBoundingClientRect();setYear(Math.round(YMIN+clamp((e.clientX-r.left)/r.width,0,1)*(YMAX-YMIN)));}
+ track.addEventListener('pointerdown',function(e){on=true;stopPlay();track.setPointerCapture(e.pointerId);at(e);});
+ track.addEventListener('pointermove',function(e){if(on)at(e);});
+ track.addEventListener('pointerup',function(){on=false;});track.addEventListener('pointercancel',function(){on=false;});
+ track.addEventListener('keydown',function(e){var d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1,PageDown:-10,PageUp:10}[e.key];if(e.key==='Home')setYear(YMIN);else if(e.key==='End')setYear(YMAX);else if(d){setYear(clamp(Math.round(S.year)+d,YMIN,YMAX));}else return;e.preventDefault();});})();
+var prevFloor=YNOW;
+function setYear(y){y=clamp(y,YMIN,YMAX);if(y===S.year)return;S.year=y;yDirty=true;}
+function onYear(){var y=S.year,fy=Math.floor(y);$('yr').textContent=fy;$('fcb').classList.toggle('on',fy>YNOW);
+ $('thumb').style.left=yx(y)+'%';$('fill').style.width=yx(Math.min(y,YNOW))+'%';track.setAttribute('aria-valuenow',fy);track.setAttribute('aria-valuetext',fy+'년');
+ setTargets();renderLegend();
+ // 선택 국가가 이 시대에 없으면 이어지는 국가로 바꿈
+ if(S.sel&&S.sel!=='KOR'){var p=presentStates(eraOf(y));if(p.indexOf(S.sel)<0){var m={kt:'s',cb:'s',kk:'s',s:'kt',w:'k',k:'w'}[S.sel];S.sel=m&&p.indexOf(m)>=0?m:null;renderHead();renderBody();}}
+ updLive();
+ if(fy!==prevFloor){EVENTS.forEach(function(e){if(e[1]!=='현재'&&e[0]===fy&&(S.playing||Math.abs(fy-prevFloor)===1))toast(e);});prevFloor=fy;}
+ dirty=true;}
+var tt=null;function toast(e){var t=$('toast');t.innerHTML='<b>'+e[0]+'</b>'+e[1];t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on');},2600);}
+/* 재생 */
+var PLAY='<path d="M4 2.5v11l9-5.5z" fill="currentColor"/>',PAUSE='<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/>';
+function stopPlay(){if(!S.playing)return;S.playing=false;$('pico').innerHTML=PLAY;$('play').setAttribute('aria-label','재생');}
+var holdUntil=0;
+function playStep(dt){var now=performance.now();if(now<holdUntil)return;var y0=S.year,ny=y0+dt*.0045,fy=Math.floor(ny);
+ if(fy>Math.floor(y0)&&EVENTS.some(function(e){return e[0]===fy&&e[4];}))holdUntil=now+900;
+ if(ny>=YMAX){setYear(YMAX);stopPlay();return;}setYear(ny);}
+$('play').onclick=function(){if(S.playing){stopPlay();setYear(Math.round(S.year));return;}if(S.year>=YMAX-.5||S.year===YNOW)setYear(YMIN);S.playing=true;$('pico').innerHTML=PAUSE;$('play').setAttribute('aria-label','일시정지');};
+/* ---------- 시작 ---------- */
+addEventListener('resize',function(){resize();if(S.tab==='tr'||S.tab==='cmp'||S.tab==='pyr')renderBody();});
+Promise.all([fetch('geo.json').then(function(r){return r.json();}),fetch('data.json').then(function(r){return r.json();})]).then(function(res){
+ res[0].forEach(function(r){if(r.k==='u')units.push(r);else if(r.k==='w'){world.push(r);if(r.id==='KOR')kor=r;}else lines[r.id]=r.g;});D=res[1];
+ k=kT=2.6*zf();resize();var vc=viewCenter();cx=vc[0];cy=vc[1];setTargets();for(var id in utgt)ucol[id]=utgt[id].slice();
+ renderHead();renderBody();yDirty=true;$('load').style.opacity=0;setTimeout(function(){$('load').remove();},400);requestAnimationFrame(loop);
+}).catch(function(){$('load').textContent='데이터를 불러오지 못했습니다. 새로고침해 주세요.';});
+})();
+</script>
+</body>
+</html>

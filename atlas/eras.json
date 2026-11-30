@@ -1,0 +1,16 @@
+{"groups":{
+ "N0":["hokkai","aomori","iwate","miyagi","akita","yamagata","fukushima","niigata","ibaraki","tochigi","gunma","east_tokyo"],
+ "KT":["tokyo","saitama","chiba","kanagawa","yamanashi"],
+ "CB":["toyama","ishikawa","fukui","nagano","gifu","shizuoka","aichi"],
+ "KK":["mie","shiga","kyoto","osaka","hyogo","nara","wakayama"],
+ "CH":["tottori","shimane","okayama","hiroshima","yamaguchi"],
+ "SH":["tokushima","kagawa","ehime","kochi"],
+ "KY":["fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima"],
+ "OK":["okinawa"]},
+"eras":[
+ {"id":"e1945","from":1945,"to":1949,"m":{"N0":"n","KT":"kt","CB":"cb","KK":"kk","CH":"w","KY":"w","SH":"sh","OK":"o"}},
+ {"id":"e1950","from":1950,"to":1974,"m":{"N0":"n","KT":"kt","CB":"cb","KK":"kk","CH":"w","KY":"w","SH":"sh","OK":"o"},"x":{"chiba":"n"}},
+ {"id":"e1975","from":1975,"to":1994,"m":{"N0":"n","KT":"s","CB":"s","KK":"s","CH":"w","KY":"w","SH":"sh","OK":"o"},"x":{"chiba":"n"}},
+ {"id":"e1995","from":1995,"to":2004,"m":{"N0":"n","KT":"s","CB":"s","KK":"s","CH":"w","KY":"w","SH":"sh","OK":"o"}},
+ {"id":"e2005","from":2005,"to":2050,"m":{"N0":"n","KT":"s","CB":"s","KK":"s","CH":"s","KY":"k","SH":"sh","OK":"o"}}
+]}
