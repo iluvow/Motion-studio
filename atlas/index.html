@@ -117,7 +117,7 @@ h3:first-child{margin-top:0}
 <div class="top">
  <div><div class="title">동아시아 대체역사 아틀라스</div><div class="year"><span id="yr">2026</span><span class="badge" id="fcb">전망</span></div></div>
  <div class="chips" id="focus">
-  <button class="chip on" data-f="jp">일본</button><button class="chip" data-f="kr">한국</button><button class="chip" data-f="ea">동아시아</button><button class="chip" id="spin">자전</button><button class="chip" id="flatbtn">세계 지도</button><button class="chip on" id="citybtn">도시</button><a class="chip" id="warbtn" href="war.html">⚔ 전선 지도</a>
+  <button class="chip on" data-f="jp">일본</button><button class="chip" data-f="kr">한국</button><button class="chip" data-f="ea">동아시아</button><button class="chip" id="spin">자전</button><button class="chip" id="flatbtn">세계 지도</button><button class="chip on" id="citybtn">도시</button><a class="chip" id="warbtn" href="war.html">⚔ 일본전쟁 전체</a>
  </div>
 </div>
 <div id="legend"></div>
@@ -430,7 +430,7 @@ function tabPyr(b){var s=SD[S.sel],dk=s.dk;if(!PMAX[dk]){var mx=0;for(var y in D
   var p14=sv(dk,'p014',yy),p65=sv(dk,'p65',yy);bx[0].querySelector('.v').textContent=p14.toFixed(1)+'%';bx[1].querySelector('.v').textContent=(100-p14-p65).toFixed(1)+'%';bx[2].querySelector('.v').textContent=p65.toFixed(1)+'%';bx[3].querySelector('.v').textContent=Math.round(sv(dk,'median',yy))+'세';
   bx[2].querySelector('.d').textContent='부양비 '+Math.round(sv(dk,'oadr',yy))+'%';});}
 /* 연표 */
-function tabEv(b){var items=EVENTS.filter(function(e){return e[1]!=='현재';}).map(function(ev){var d=document.createElement('div');d.className='ev';d.innerHTML='<div class="y">'+ev[0]+'</div><div><div class="t">'+ev[1]+'</div><div class="ds">'+ev[2]+'</div>'+(ev[5]?'<a class="wl" href="war.html?t='+ev[0]+'.5" onclick="event.stopPropagation()">전선 지도로 보기 →</a>':'')+'</div>';
+function tabEv(b){var items=EVENTS.filter(function(e){return e[1]!=='현재';}).map(function(ev){var d=document.createElement('div');d.className='ev';d.innerHTML='<div class="y">'+ev[0]+'</div><div><div class="t">'+ev[1]+'</div><div class="ds">'+ev[2]+'</div>'+(ev[5]?'<a class="wl" href="war.html?t='+ev[0]+'.5" onclick="event.stopPropagation()">일본전쟁 전체 보기 →</a>':'')+'</div>';
   d.onclick=function(){stopPlay();setYear(ev[0]);fly(ev[3],Math.max(2.4,Math.min(k,5)),900);};b.appendChild(d);return [ev[0],d];});
  var note=document.createElement('p');note.className='note';note.textContent='연표는 이 대체역사 설정을 바탕으로 정리한 것으로, 언제든 바꿀 수 있습니다.';b.appendChild(note);
  live.push(function(y){var fy=Math.floor(y),last=null;items.forEach(function(it){it[1].classList.toggle('fut',it[0]>fy);it[1].classList.remove('cur');if(it[0]<=fy)last=it;});if(last)last[1].classList.add('cur');});}
