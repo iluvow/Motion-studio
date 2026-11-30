@@ -1,18 +1,18 @@
 import { continueRender, delayRender, staticFile } from "remotion";
 
-// All OFL — files and licences live in public/fonts.
+// All SIL OFL (licences in public/fonts). Cyrillic-capable faces only for the Russian layers.
 const faces: [string, string, FontFaceDescriptors?][] = [
   ["Pretendard", "fonts/PretendardVariable.ttf", { weight: "45 920" }],
   ["Myeongjo", "fonts/NanumMyeongjo-ExtraBold.ttf"],
+  ["Oswald", "fonts/Oswald-Variable.ttf", { weight: "200 700" }],
+  ["SerifItalic", "fonts/NotoSerifDisplay-Italic.ttf"],
   ["Mono", "fonts/JetBrainsMono-Variable.ttf", { weight: "100 800" }],
-  ["SerifItalic", "fonts/InstrumentSerif-Italic.ttf"],
-  ["Archivo", "fonts/Archivo-Variable.ttf", { weight: "100 900", stretch: "62% 125%" }],
 ];
 
-let loaded = false;
+let started = false;
 export const loadFonts = () => {
-  if (loaded || typeof document === "undefined") return;
-  loaded = true;
+  if (started || typeof document === "undefined") return;
+  started = true;
   const handle = delayRender("fonts");
   Promise.all(
     faces.map(async ([family, path, desc]) => {
@@ -28,9 +28,10 @@ export const loadFonts = () => {
     });
 };
 
-export const FONT = {
-  sans: "Pretendard, sans-serif",
-  serifKo: "Myeongjo, serif",
+export const F = {
+  kr: "Pretendard, sans-serif",
+  krSerif: "Myeongjo, serif",
+  ru: "Oswald, sans-serif",
+  ruSerif: "SerifItalic, serif",
   mono: "Mono, monospace",
-  serifIt: "SerifItalic, serif",
 };

@@ -12,3 +12,15 @@ Third-party media is **not committed**; `bash scripts/fetch-assets.sh` downloads
 | Film grain, paper plate | generated with ffmpeg | n/a | texture |
 
 Status: the lyrics in `public/songs/driving-ambition/words.json` are beat-timed **placeholders** written for design review, not real song lyrics.
+
+## Song 02 lyric edit (src/song02)
+
+| Asset | Source | Licence | Used for |
+|---|---|---|---|
+| Oswald | google/fonts | SIL OFL 1.1 (`public/fonts/OFL-Oswald.txt`) | Russian caps layer, chant stamps |
+| Noto Serif Display Italic | Noto Project, via the lyric-fieldbook bundle | SIL OFL 1.1 (`public/fonts/Noto-NOTICES.txt`) | Russian line in the plea section |
+| grain.png | generated for the lyric-fieldbook bundle | free to use per the bundle | film grain overlay |
+| Song audio (24 s clip) and lyrics/translation | supplied by the project owner | not redistributed: `public/songs/song-02/audio.*` is git-ignored | soundtrack |
+
+Pretendard, Nanum Myeongjo and JetBrains Mono are listed above. Only Cyrillic-capable fonts are used for Russian text
+(Archivo, Anton and Instrument Serif have no Cyrillic glyphs).
