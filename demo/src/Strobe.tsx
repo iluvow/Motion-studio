@@ -1,12 +1,15 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import data from './strobe.json';
-import kicks from './kicks2.json';
+import dataEn from './strobe.json';
+import kicksEn from './kicks2.json';
+import dataKo from './strobe_ko.json';
+import kicksKo from './kicks_ko.json';
+import dataBi from './strobe_bi.json';
 
 // 레퍼런스: 흑↔백 반전 스트로브 타이포 (작은 문장 쌓기 → 거대한 단어 펀치 → ♪ 간주 → 반복)
 const LEAD = 1 / 30;
 type Ev = {t: number; kind: string; en?: string; ko?: string};
-const events = data.events as Ev[];
+const isKo = (s?: string) => !!s && /[가-힣]/.test(s) && true;
 
 const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -17,12 +20,16 @@ const useFonts = () => {
       new FontFace('Anton', `url(${staticFile('anton.woff2')})`).load(),
       new FontFace('PB', `url(${staticFile('pret-bold.woff2')})`).load(),
       new FontFace('PX', `url(${staticFile('pret-xbold.woff2')})`).load(),
+      new FontFace('PK', `url(${staticFile('pret-black.woff2')})`).load(),
     ]).then((fs) => { fs.forEach((f) => document.fonts.add(f)); continueRender(h); });
   }, [h]);
 };
 
-export const Strobe: React.FC = () => {
+export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi'}> = ({variant = 'en'}) => {
   useFonts();
+  const data = variant === 'bi' ? dataBi : variant === 'ko' ? dataKo : dataEn;
+  const kicks = variant === 'en' ? kicksEn : kicksKo;
+  const events = data.events as Ev[];
   const frame = useCurrentFrame();
   const {fps, width: W, height: H} = useVideoConfig();
   const t = frame / fps;
@@ -41,25 +48,27 @@ export const Strobe: React.FC = () => {
   const fg = dark ? '#fff' : '#000';
   const glow = dark ? 'none' : '0 0 40px rgba(255,255,255,0.95), 0 0 90px rgba(255,255,255,0.7)';
 
+  const main = ev?.kind === 'giant' || ev?.kind === 'small' || ev?.kind === 'big' ? (ev.en ?? ev.ko ?? '') : '';
+  const koMain = isKo(main);
   let body: React.ReactNode = null;
   if (ev?.kind === 'giant') {
-    body = <div style={{fontFamily: 'Anton', fontSize: H * 1.25, lineHeight: 1, color: fg, opacity: 0.88, textTransform: 'lowercase', whiteSpace: 'nowrap', transform: 'translateX(-14%)'}}>{ev.en}</div>;
+    body = <div style={{fontFamily: koMain ? 'PK' : 'Anton', fontSize: H * (koMain ? 1.15 : 1.25), lineHeight: 1, color: fg, opacity: 0.88, textTransform: 'lowercase', whiteSpace: 'nowrap', transform: 'translateX(-10%)'}}>{main}</div>;
   } else if (ev?.kind === 'small') {
     const sz = H * 0.05;
     body = (
       <div style={{textAlign: 'center', color: fg}}>
-        <div style={{fontFamily: 'PB', fontSize: sz, letterSpacing: '-0.01em'}}>{ev.en}</div>
-        {ev.ko && <div style={{fontFamily: 'PB', fontSize: sz * 0.92, marginTop: sz * 0.55, opacity: 0.8}}>{ev.ko}</div>}
+        <div style={{fontFamily: 'PB', fontSize: sz * (koMain ? 1.15 : 1), letterSpacing: '-0.01em'}}>{main}</div>
+        {ev.en && ev.ko && <div style={{fontFamily: 'PB', fontSize: sz * 1.02, marginTop: sz * 0.6, opacity: 0.92}}>{ev.ko}</div>}
       </div>
     );
   } else if (ev?.kind === 'big') {
-    const n = ev.en!.length;
-    const size = Math.min(H * (W > H ? 0.62 : 0.3), (W * 0.8) / (n * 0.52));
+    const n = koMain ? [...main].reduce((a, c) => a + (c === ' ' ? 0.35 : 0.98), 0) : main.length * 0.52;
+    const size = Math.min(H * (W > H ? (koMain ? 0.5 : 0.62) : 0.3), (W * 0.8) / n);
     const pop = interpolate(since, [0, 0.1], [1.06, 1], {extrapolateRight: 'clamp'});
     body = (
       <div style={{textAlign: 'center', color: fg, transform: `scale(${pop})`}}>
-        <div style={{fontFamily: 'Anton', fontSize: size, lineHeight: 1, textTransform: 'uppercase', textShadow: glow, letterSpacing: '0.005em'}}>{ev.en}</div>
-        {ev.ko && <div style={{fontFamily: 'PX', fontSize: H * (W > H ? 0.075 : 0.04), marginTop: H * 0.025, opacity: 0.9, textShadow: glow}}>{ev.ko}</div>}
+        <div style={{fontFamily: koMain ? 'PK' : 'Anton', fontSize: size, lineHeight: 1.05, textTransform: 'uppercase', textShadow: glow, letterSpacing: koMain ? '-0.05em' : '0.005em'}}>{main}</div>
+        {ev.en && ev.ko && <div style={{fontFamily: 'PX', fontSize: H * (W > H ? 0.075 : 0.04), marginTop: H * 0.025, opacity: 0.9, textShadow: glow}}>{ev.ko}</div>}
       </div>
     );
   } else if (ev?.kind === 'note') {
@@ -69,7 +78,7 @@ export const Strobe: React.FC = () => {
 
   return (
     <AbsoluteFill style={{background: `rgb(${lum},${lum},${lum})`, alignItems: 'center', justifyContent: 'center'}}>
-      <Audio src={staticFile('track2.wav')} />
+      <Audio src={staticFile(variant === 'en' ? 'track2.wav' : 'track_ko.wav')} />
       {body}
     </AbsoluteFill>
   );

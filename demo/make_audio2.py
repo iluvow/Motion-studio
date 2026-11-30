@@ -1,8 +1,9 @@
 # 스트로브 시안용 원본 트랙 (100 BPM, 16.5s). strobe.json 의 이벤트 시각에 맞춰 합성.
-import numpy as np, wave, json
+import numpy as np, wave, json, sys
 from numpy.fft import rfft, irfft, rfftfreq
 SR=44100; BEAT=0.6
-S=json.load(open('src/strobe.json')); DUR=S['duration']; ev=S['events']
+SRC,WAV,KJ=(sys.argv[1:4] if len(sys.argv)>=4 else ('src/strobe.json','public/track2.wav','src/kicks2.json'))
+S=json.load(open(SRC)); DUR=S['duration']; ev=S['events']
 N=int(SR*DUR); L=np.zeros(N); rng=np.random.default_rng(5)
 def ta(d): return np.arange(int(SR*d))/SR
 def add(sig,t0,g=1.0):
@@ -60,6 +61,6 @@ for d,g in ((0.083,0.25),(0.137,0.2),(0.211,0.14)):
     kk=int(d*SR); out[kk:]+=L[:-kk]*g
 out=np.tanh(out*1.3); out/=np.abs(out).max(); out*=0.89
 f=int(0.03*SR); out[-f:]*=np.linspace(1,0,f)
-with wave.open('public/track2.wav','wb') as w:
+with wave.open(WAV,'wb') as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out*32767).astype(np.int16).tobytes())
-json.dump({'kicks':kicks},open('src/kicks2.json','w')); print('ok',len(kicks),'kicks')
+json.dump({'kicks':kicks},open(KJ,'w')); print('ok',len(kicks),'kicks')
