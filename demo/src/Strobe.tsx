@@ -10,7 +10,7 @@ import kicksSong from './kicks_song.json';
 
 // 레퍼런스: 흑↔백 반전 스트로브 타이포 (작은 문장 쌓기 → 거대한 단어 펀치 → ♪ 간주 → 반복)
 const LEAD = 1 / 30;
-type Ev = {t: number; kind: string; en?: string; ko?: string; ru?: string; flip?: boolean};
+type Ev = {t: number; kind: string; en?: string; ko?: string; ru?: string; flip?: boolean; style?: string; words?: {w: string; t: number}[]};
 const isCyr = (s?: string) => !!s && /[\u0400-\u04FF]/.test(s);
 const isKo = (s?: string) => !!s && /[가-힣]/.test(s) && true;
 
@@ -47,7 +47,9 @@ export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi' | 'song'; silent?: b
   const ev = idx >= 0 ? events[idx] : null;
   const since = ev ? tt - ev.t : 0;
   const flips = events.slice(0, idx + 1).filter((e) => e.flip !== false).length;
-  const dark = flips % 2 === 1;                     // flip 이벤트마다 극성 반전 (첫 이벤트 = 검정)
+  const litN = ev?.kind === 'card' ? ev.words!.filter((w) => tt >= w.t).length : 0;
+  // 카드: A(후렴)=항상 검정, B(문장)=항상 흰색, C(3박 펀치)=켜지는 박자마다 반전. 그 외는 flip 규칙
+  const dark = ev?.kind === 'card' ? (ev.style === 'A' ? true : ev.style === 'B' ? false : litN % 2 === 1) : flips % 2 === 1;
 
   const lastKick = [...kicks.kicks].filter((k) => k <= t).pop();
   const dk = lastKick === undefined ? 9 : t - lastKick;
@@ -79,6 +81,26 @@ export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi' | 'song'; silent?: b
       <div style={{textAlign: 'center', color: fg, transform: `scale(${pop})`}}>
         <div style={{fontFamily: koMain ? 'PK' : cyr ? 'Osw' : 'Anton', fontSize: size, lineHeight: 1.05, textTransform: 'uppercase', textShadow: glow, letterSpacing: koMain ? '-0.05em' : '0.005em'}}>{main}</div>
         {hasSub && <div style={{fontFamily: 'PX', fontSize: H * (W > H ? 0.075 : 0.04), marginTop: H * 0.025, opacity: 0.9, textShadow: glow}}>{ev.ko}</div>}
+      </div>
+    );
+  } else if (ev?.kind === 'card') {
+    const words = ev.words!;
+    const st = ev.style!;
+    const isB = st === 'B';
+    const chars = words.reduce((a, w) => a + w.w.length, 0) + (words.length - 1) * 0.6;
+    const size = isB ? H * (W > H ? 0.085 : 0.042) : Math.min(H * (W > H ? 0.3 : 0.14), (W * 0.84) / (chars * 0.62));
+    const koSize = H * (W > H ? 0.065 : 0.034);
+    body = (
+      <div style={{textAlign: 'center', color: fg, width: '90%'}}>
+        <div style={{display: 'flex', flexWrap: isB ? 'wrap' : 'nowrap', whiteSpace: 'nowrap', justifyContent: 'center', gap: `0 ${isB ? 0.28 : 0.22}em`, fontFamily: isB ? 'Int' : 'Osw', fontSize: size, lineHeight: isB ? 1.25 : 1.05, textTransform: isB ? 'lowercase' : 'uppercase'}}>
+          {words.map((w, i) => {
+            const on = tt - w.t;
+            const lit = on >= 0;
+            const pop = lit ? interpolate(on, [0, 0.08], [1.08, 1], {extrapolateRight: 'clamp'}) : 1;
+            return <span key={i} style={{display: 'inline-block', opacity: lit ? 1 : 0.22, transform: `scale(${pop})`, textShadow: lit && !isB ? glow : 'none'}}>{w.w}</span>;
+          })}
+        </div>
+        <div style={{fontFamily: 'PX', fontSize: koSize, marginTop: H * (W > H ? 0.045 : 0.025), opacity: 0.95, textShadow: isB ? 'none' : glow}}>{ev.ko}</div>
       </div>
     );
   } else if (ev?.kind === 'note') {
