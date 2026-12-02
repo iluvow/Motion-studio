@@ -6,6 +6,8 @@ import dataKo from './strobe_ko.json';
 import kicksKo from './kicks_ko.json';
 import dataBi from './strobe_bi.json';
 import dataSong from './strobe_song.json';
+import dataBitter from './strobe_bitter.json';
+import kicksBitter from './kicks_bitter.json';
 import kicksSong from './kicks_song.json';
 
 // 레퍼런스: 흑↔백 반전 스트로브 타이포 (작은 문장 쌓기 → 거대한 단어 펀치 → ♪ 간주 → 반복)
@@ -34,10 +36,10 @@ const useFonts = () => {
   }, [h]);
 };
 
-export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi' | 'song'; silent?: boolean}> = ({variant = 'en', silent = false}) => {
+export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi' | 'song' | 'bitter'; silent?: boolean; cover?: boolean}> = ({variant = 'en', silent = false, cover = false}) => {
   useFonts();
-  const data = variant === 'song' ? dataSong : variant === 'bi' ? dataBi : variant === 'ko' ? dataKo : dataEn;
-  const kicks = variant === 'song' ? kicksSong : variant === 'en' ? kicksEn : kicksKo;
+  const data = variant === 'bitter' ? dataBitter : variant === 'song' ? dataSong : variant === 'bi' ? dataBi : variant === 'ko' ? dataKo : dataEn;
+  const kicks = variant === 'bitter' ? kicksBitter : variant === 'song' ? kicksSong : variant === 'en' ? kicksEn : kicksKo;
   const events = data.events as Ev[];
   const frame = useCurrentFrame();
   const {fps, width: W, height: H} = useVideoConfig();
@@ -70,7 +72,7 @@ export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi' | 'song'; silent?: b
   } else if (ev?.kind === 'small') {
     const sz = H * 0.05;
     body = (
-      <div style={{textAlign: 'center', color: fg, width: '88%', lineHeight: 1.3}}>
+      <div style={{textAlign: 'center', color: fg, width: '88%', lineHeight: 1.3, wordBreak: 'keep-all'}}>
         <div style={{fontFamily: cyr ? 'Int' : 'PB', fontSize: sz * (koMain ? 1.15 : 1), letterSpacing: '-0.01em'}}>{main}</div>
         {hasSub && <div style={{fontFamily: 'PB', fontSize: sz * 1.02, marginTop: sz * 0.6, opacity: 0.92}}>{ev.ko}</div>}
       </div>
@@ -112,8 +114,11 @@ export const Strobe: React.FC<{variant?: 'en' | 'ko' | 'bi' | 'song'; silent?: b
 
   return (
     <AbsoluteFill style={{background: `rgb(${lum},${lum},${lum})`, alignItems: 'center', justifyContent: 'center'}}>
-      {!silent && <Audio src={staticFile(variant === 'song' ? 'song.wav' : variant === 'en' ? 'track2.wav' : 'track_ko.wav')} />}
+      {!silent && <Audio volume={(f) => variant === 'bitter' ? interpolate(f / fps, [52.5, 54], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 1} src={staticFile(variant === 'bitter' ? 'bitter.wav' : variant === 'song' ? 'song.wav' : variant === 'en' ? 'track2.wav' : 'track_ko.wav')} />}
       {body}
+      {cover && (
+        <Img src={staticFile('cover.png')} style={{position: 'absolute', bottom: H * 0.06, left: '50%', width: Math.min(H * 0.22, W * 0.3), transform: 'translateX(-50%)', borderRadius: 6, boxShadow: dark ? '0 0 0 1px rgba(255,255,255,0.25)' : '0 0 0 1px rgba(0,0,0,0.25)'}} />
+      )}
       {variant === 'song' && tt >= EMOJI_START && (
         <Img src={staticFile(`emoji/${Math.floor((tt - EMOJI_START) * 10) % EMOJI_FRAMES}.png`)}
           style={{position: 'absolute', bottom: H * 0.06, left: '50%', width: W * 0.3, transform: 'translateX(-50%)'}} />

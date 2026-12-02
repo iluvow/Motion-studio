@@ -15,5 +15,7 @@ export const Root: React.FC = () => (
     <Composition id="StrobeBiV" component={Strobe} defaultProps={{variant: 'bi' as const}} durationInFrames={Math.round(FPS * 15.3)} fps={FPS} width={1080} height={1920} />
     <Composition id="Song43" component={Strobe} defaultProps={{variant: 'song' as const, silent: false}} durationInFrames={Math.round(FPS * 23.97)} fps={FPS} width={1080} height={810} />
     <Composition id="SongV" component={Strobe} defaultProps={{variant: 'song' as const, silent: false}} durationInFrames={Math.round(FPS * 23.97)} fps={FPS} width={1080} height={1920} />
+    <Composition id="Bitter11" component={Strobe} defaultProps={{variant: 'bitter' as const, silent: false, cover: true}} durationInFrames={54 * FPS} fps={FPS} width={1080} height={1080} />
+    <Composition id="BitterV" component={Strobe} defaultProps={{variant: 'bitter' as const, silent: false, cover: true}} durationInFrames={54 * FPS} fps={FPS} width={1080} height={1920} />
   </>
 );

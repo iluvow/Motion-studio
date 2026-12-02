@@ -1,0 +1,599 @@
+{
+"duration": 54.0,
+"events": [
+{
+"t": 0.0,
+"kind": "giant",
+"flip": true,
+"ru": "bitch"
+},
+{
+"t": 0.1,
+"kind": "small",
+"flip": false,
+"ru": "bitch",
+"ko": "이렇게"
+},
+{
+"t": 0.72,
+"kind": "small",
+"flip": true,
+"ru": "bitch i'm",
+"ko": "이렇게 깜깜한"
+},
+{
+"t": 1.1,
+"kind": "small",
+"flip": true,
+"ru": "bitch i'm walking",
+"ko": "이렇게 깜깜한"
+},
+{
+"t": 1.44,
+"kind": "small",
+"flip": true,
+"ru": "bitch i'm walking through",
+"ko": "이렇게 깜깜한 데서"
+},
+{
+"t": 1.74,
+"kind": "small",
+"flip": true,
+"ru": "bitch i'm walking through the",
+"ko": "이렇게 깜깜한 데서 아무리"
+},
+{
+"t": 2.0,
+"kind": "small",
+"flip": true,
+"ru": "bitch i'm walking through the dark",
+"ko": "이렇게 깜깜한 데서 아무리"
+},
+{
+"t": 2.56,
+"kind": "small",
+"flip": true,
+"ru": "bitch i'm walking through the dark i",
+"ko": "이렇게 깜깜한 데서 아무리 걸어도"
+},
+{
+"t": 2.76,
+"kind": "small",
+"flip": false,
+"ru": "bitch i'm walking through the dark i can",
+"ko": "이렇게 깜깜한 데서 아무리 걸어도 끝이"
+},
+{
+"t": 3.0,
+"kind": "small",
+"flip": true,
+"ru": "bitch i'm walking through the dark i can never",
+"ko": "이렇게 깜깜한 데서 아무리 걸어도 끝이"
+},
+{
+"t": 3.42,
+"kind": "small",
+"flip": true,
+"ru": "bitch i'm walking through the dark i can never see",
+"ko": "이렇게 깜깜한 데서 아무리 걸어도 끝이 안"
+},
+{
+"t": 3.88,
+"kind": "small",
+"flip": true,
+"ru": "bitch i'm walking through the dark i can never see the",
+"ko": "이렇게 깜깜한 데서 아무리 걸어도 끝이 안 보여"
+},
+{
+"t": 4.16,
+"kind": "small",
+"flip": true,
+"ru": "bitch i'm walking through the dark i can never see the end",
+"ko": "이렇게 깜깜한 데서 아무리 걸어도 끝이 안 보여"
+},
+{
+"t": 4.7,
+"kind": "small",
+"flip": true,
+"ru": "sixteen",
+"ko": "열여섯인데"
+},
+{
+"t": 5.1,
+"kind": "small",
+"flip": true,
+"ru": "sixteen years",
+"ko": "열여섯인데"
+},
+{
+"t": 5.56,
+"kind": "small",
+"flip": true,
+"ru": "sixteen years from",
+"ko": "열여섯인데 친구"
+},
+{
+"t": 5.94,
+"kind": "small",
+"flip": true,
+"ru": "sixteen years from the",
+"ko": "열여섯인데 친구"
+},
+{
+"t": 6.1,
+"kind": "small",
+"flip": false,
+"ru": "sixteen years from the start",
+"ko": "열여섯인데 친구"
+},
+{
+"t": 6.66,
+"kind": "small",
+"flip": true,
+"ru": "sixteen years from the start i",
+"ko": "열여섯인데 친구 하나"
+},
+{
+"t": 6.92,
+"kind": "small",
+"flip": true,
+"ru": "sixteen years from the start i don't",
+"ko": "열여섯인데 친구 하나"
+},
+{
+"t": 7.28,
+"kind": "small",
+"flip": true,
+"ru": "sixteen years from the start i don't even",
+"ko": "열여섯인데 친구 하나"
+},
+{
+"t": 7.54,
+"kind": "small",
+"flip": true,
+"ru": "sixteen years from the start i don't even have",
+"ko": "열여섯인데 친구 하나 없어"
+},
+{
+"t": 8.02,
+"kind": "small",
+"flip": true,
+"ru": "sixteen years from the start i don't even have a",
+"ko": "열여섯인데 친구 하나 없어"
+},
+{
+"t": 8.2,
+"kind": "small",
+"flip": false,
+"ru": "sixteen years from the start i don't even have a friend",
+"ko": "열여섯인데 친구 하나 없어"
+},
+{
+"t": 8.82,
+"kind": "small",
+"flip": true,
+"ru": "i",
+"ko": "사람들"
+},
+{
+"t": 8.98,
+"kind": "small",
+"flip": false,
+"ru": "i just",
+"ko": "사람들 틈에"
+},
+{
+"t": 9.26,
+"kind": "small",
+"flip": true,
+"ru": "i just walk",
+"ko": "사람들 틈에"
+},
+{
+"t": 9.56,
+"kind": "small",
+"flip": true,
+"ru": "i just walk right",
+"ko": "사람들 틈에 껴"
+},
+{
+"t": 9.82,
+"kind": "small",
+"flip": true,
+"ru": "i just walk right into",
+"ko": "사람들 틈에 껴"
+},
+{
+"t": 10.32,
+"kind": "small",
+"flip": true,
+"ru": "i just walk right into people",
+"ko": "사람들 틈에 껴 봐도"
+},
+{
+"t": 10.795,
+"kind": "small",
+"flip": true,
+"ru": "i just walk right into people but",
+"ko": "사람들 틈에 껴 봐도"
+},
+{
+"t": 11.2,
+"kind": "small",
+"flip": true,
+"ru": "i just walk right into people but i",
+"ko": "사람들 틈에 껴 봐도 나만"
+},
+{
+"t": 11.6,
+"kind": "small",
+"flip": true,
+"ru": "i just walk right into people but i can",
+"ko": "사람들 틈에 껴 봐도 나만"
+},
+{
+"t": 11.8,
+"kind": "small",
+"flip": false,
+"ru": "i just walk right into people but i can never",
+"ko": "사람들 틈에 껴 봐도 나만 겉돌아"
+},
+{
+"t": 12.22,
+"kind": "small",
+"flip": true,
+"ru": "i just walk right into people but i can never blend",
+"ko": "사람들 틈에 껴 봐도 나만 겉돌아"
+},
+{
+"t": 12.94,
+"kind": "small",
+"flip": true,
+"ru": "baby",
+"ko": "자기야 넌"
+},
+{
+"t": 13.54,
+"kind": "small",
+"flip": true,
+"ru": "baby why",
+"ko": "자기야 넌 왜"
+},
+{
+"t": 13.68,
+"kind": "small",
+"flip": false,
+"ru": "baby why you",
+"ko": "자기야 넌 왜 그렇게"
+},
+{
+"t": 13.86,
+"kind": "small",
+"flip": true,
+"ru": "baby why you so",
+"ko": "자기야 넌 왜 그렇게 날"
+},
+{
+"t": 14.26,
+"kind": "small",
+"flip": true,
+"ru": "baby why you so bitter?",
+"ko": "자기야 넌 왜 그렇게 날 세워"
+},
+{
+"t": 15.075,
+"kind": "small",
+"flip": true,
+"ru": "for",
+"ko": "넌 그냥"
+},
+{
+"t": 15.35,
+"kind": "small",
+"flip": true,
+"ru": "for you",
+"ko": "넌 그냥 남들"
+},
+{
+"t": 15.845,
+"kind": "small",
+"flip": true,
+"ru": "for you it's",
+"ko": "넌 그냥 남들 따라"
+},
+{
+"t": 16.08,
+"kind": "small",
+"flip": false,
+"ru": "for you it's a",
+"ko": "넌 그냥 남들 따라 그러는"
+},
+{
+"t": 16.33,
+"kind": "small",
+"flip": true,
+"ru": "for you it's a trend",
+"ko": "넌 그냥 남들 따라 그러는 거잖아"
+},
+{
+"t": 17.45,
+"kind": "small",
+"flip": true,
+"ru": "so",
+"ko": "왜"
+},
+{
+"t": 17.8,
+"kind": "small",
+"flip": true,
+"ru": "so bitter",
+"ko": "왜 그렇게까지"
+},
+{
+"t": 19.54,
+"kind": "small",
+"flip": true,
+"ru": "why",
+"ko": "왜"
+},
+{
+"t": 19.98,
+"kind": "small",
+"flip": true,
+"ru": "why why",
+"ko": "왜 왜"
+},
+{
+"t": 20.505,
+"kind": "small",
+"flip": true,
+"ru": "why why you",
+"ko": "왜 왜 그렇게"
+},
+{
+"t": 21.115,
+"kind": "small",
+"flip": true,
+"ru": "why why you bitter",
+"ko": "왜 왜 그렇게 날"
+},
+{
+"t": 21.56,
+"kind": "small",
+"flip": true,
+"ru": "why why you bitter so",
+"ko": "왜 왜 그렇게 날 세워"
+},
+{
+"t": 21.795,
+"kind": "small",
+"flip": false,
+"ru": "why why you bitter so bitter",
+"ko": "왜 왜 그렇게 날 세워"
+},
+{
+"t": 23.67,
+"kind": "small",
+"flip": true,
+"ru": "bitter",
+"ko": "왜"
+},
+{
+"t": 24.645,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter",
+"ko": "왜 그래"
+},
+{
+"t": 24.915,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter so",
+"ko": "왜 그래 왜"
+},
+{
+"t": 25.385,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter so bitter",
+"ko": "왜 그래 왜 그래"
+},
+{
+"t": 26.415,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter so bitter so",
+"ko": "왜 그래 왜 그래 왜"
+},
+{
+"t": 26.74,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter so bitter so bitter",
+"ko": "왜 그래 왜 그래 왜 그렇게까지"
+},
+{
+"t": 27.755,
+"kind": "small",
+"flip": true,
+"ru": "why",
+"ko": "왜"
+},
+{
+"t": 28.275,
+"kind": "small",
+"flip": true,
+"ru": "why why",
+"ko": "왜 왜"
+},
+{
+"t": 28.805,
+"kind": "small",
+"flip": true,
+"ru": "why why you",
+"ko": "왜 왜 그렇게"
+},
+{
+"t": 29.405,
+"kind": "small",
+"flip": true,
+"ru": "why why you bitter?",
+"ko": "왜 왜 그렇게 굴어"
+},
+{
+"t": 31.925,
+"kind": "small",
+"flip": true,
+"ru": "bitter",
+"ko": "왜"
+},
+{
+"t": 32.835,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter",
+"ko": "왜 그래"
+},
+{
+"t": 33.565,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter so",
+"ko": "왜 그래 왜"
+},
+{
+"t": 35.04,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter so bitter",
+"ko": "왜 그래 왜 그렇게까지"
+},
+{
+"t": 36.06,
+"kind": "small",
+"flip": true,
+"ru": "why",
+"ko": "왜"
+},
+{
+"t": 36.575,
+"kind": "small",
+"flip": true,
+"ru": "why why",
+"ko": "왜 왜"
+},
+{
+"t": 37.1,
+"kind": "small",
+"flip": true,
+"ru": "why why you",
+"ko": "왜 왜 그렇게"
+},
+{
+"t": 37.675,
+"kind": "small",
+"flip": true,
+"ru": "why why you bitter?",
+"ko": "왜 왜 그렇게 굴어"
+},
+{
+"t": 40.225,
+"kind": "small",
+"flip": true,
+"ru": "bitter",
+"ko": "왜"
+},
+{
+"t": 41.245,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter",
+"ko": "왜 그래"
+},
+{
+"t": 41.51,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter so",
+"ko": "왜 그래 왜"
+},
+{
+"t": 42.005,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter so bitter",
+"ko": "왜 그래 왜 그래"
+},
+{
+"t": 43.01,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter so bitter so",
+"ko": "왜 그래 왜 그래 왜"
+},
+{
+"t": 43.34,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter so bitter so bitter",
+"ko": "왜 그래 왜 그래 왜 그렇게까지"
+},
+{
+"t": 44.36,
+"kind": "small",
+"flip": true,
+"ru": "why",
+"ko": "왜"
+},
+{
+"t": 44.875,
+"kind": "small",
+"flip": true,
+"ru": "why why",
+"ko": "왜 왜"
+},
+{
+"t": 45.405,
+"kind": "small",
+"flip": true,
+"ru": "why why you",
+"ko": "왜 왜 그렇게"
+},
+{
+"t": 46.04,
+"kind": "small",
+"flip": true,
+"ru": "why why you bitter?",
+"ko": "왜 왜 그렇게 굴어"
+},
+{
+"t": 48.55,
+"kind": "small",
+"flip": true,
+"ru": "bitter",
+"ko": "왜"
+},
+{
+"t": 49.435,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter",
+"ko": "왜 그래"
+},
+{
+"t": 50.17,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter so",
+"ko": "왜 그래 왜"
+},
+{
+"t": 51.64,
+"kind": "small",
+"flip": true,
+"ru": "bitter bitter so bitter",
+"ko": "왜 그래 왜 그렇게까지"
+}
+]
+}
