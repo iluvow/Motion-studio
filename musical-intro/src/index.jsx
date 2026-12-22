@@ -3,6 +3,7 @@ import {registerRoot,Composition,staticFile,getStaticFiles} from 'remotion';
 import './400.css';
 import {Main,DUR} from './main';
 import {Sample} from './sample';
+import {Draft} from './draft/Draft';
 
 const loadCast=async({props})=>{
   const has=getStaticFiles().some(f=>f.name==='cast.json');
@@ -17,5 +18,6 @@ registerRoot(()=><>
   <C id="Main" sec={DUR} fps={60} component={Main} props={{from:0,audio:true}}/>
   <C id="Dolores" sec={7.05} fps={60} component={Main} props={{from:15.93,audio:true}}/>
   <C id="DoloresOriginal" sec={5} fps={480} component={Sample} props={{actor:''}}/>
+  <Composition id="Draft" component={Draft} durationInFrames={5} fps={1} defaultProps={{cast:null}} {...size}/>
   <C id="Render" sec={DUR} fps={480} component={Main} props={{from:0,audio:false}}/>
 </>);

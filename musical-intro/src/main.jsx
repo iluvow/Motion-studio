@@ -13,7 +13,7 @@ export const DUR=46.1;
 /* 시작 박자. 초로는 약 0 / 3.1 / 9.3 / 15.9 / 23.0 / 29.2 / 35.8 / 39.9 / 42.4 */
 const CUTS=[[-1,Opening],[7,Mirabel],[22,Isabela],[38,Dolores],[55,Camilo],[70,PepaFelix],[86,Priest],[96,Fish],[102,Belly]];
 
-const useFonts=()=>{
+export const useFonts=()=>{
   const [ready,setReady]=useState(false);
   const [h]=useState(()=>delayRender('fonts'));
   useEffect(()=>{Promise.all([...document.fonts].map(f=>f.load())).then(()=>{setReady(true);continueRender(h)})},[h]);
