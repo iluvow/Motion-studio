@@ -1,0 +1,21 @@
+import React from 'react';
+import {registerRoot,Composition,staticFile,getStaticFiles} from 'remotion';
+import './400.css';
+import {Main,DUR} from './main';
+import {Sample} from './sample';
+
+const loadCast=async({props})=>{
+  const has=getStaticFiles().some(f=>f.name==='cast.json');
+  const cast=await (await fetch(staticFile(has?'cast.json':'cast.example.json'))).json();
+  return {props:{...props,cast,actor:cast.dolores[0]}};
+};
+const size={width:1280,height:720,calculateMetadata:loadCast};
+const C=({id,sec,fps,component,props})=>
+  <Composition id={id} component={component} durationInFrames={Math.round(sec*fps)} fps={fps} defaultProps={{cast:null,...props}} {...size}/>;
+
+registerRoot(()=><>
+  <C id="Main" sec={DUR} fps={60} component={Main} props={{from:0,audio:true}}/>
+  <C id="Dolores" sec={7} fps={60} component={Main} props={{from:16,audio:true}}/>
+  <C id="DoloresOriginal" sec={5} fps={480} component={Sample} props={{actor:''}}/>
+  <C id="Render" sec={DUR} fps={480} component={Main} props={{from:0,audio:false}}/>
+</>);

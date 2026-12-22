@@ -1,0 +1,21 @@
+{
+  "name": "musical-intro",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "remotion studio src/index.jsx",
+    "render": "sh scripts/render.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/do-hyeon": "^5.3.1",
+    "@remotion/bundler": "^4.0.551",
+    "@remotion/cli": "^4.0.551",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551"
+  },
+  "private": true
+}
