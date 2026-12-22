@@ -5,6 +5,7 @@ import {Main,DUR} from './main';
 import {Sample} from './sample';
 import {Draft} from './draft/Draft';
 import {Compare} from './draft/Compare';
+import {Style} from './draft/Style';
 
 const loadCast=async({props})=>{
   const has=getStaticFiles().some(f=>f.name==='cast.json');
@@ -21,5 +22,6 @@ registerRoot(()=><>
   <C id="DoloresOriginal" sec={5} fps={480} component={Sample} props={{actor:''}}/>
   <Composition id="Draft" component={Draft} durationInFrames={5} fps={1} defaultProps={{cast:null}} {...size}/>
   <Composition id="Compare" component={Compare} durationInFrames={3} fps={1} defaultProps={{cast:null}} {...size}/>
+  <Composition id="Style" component={Style} durationInFrames={3} fps={1} defaultProps={{cast:null}} {...size}/>
   <C id="Render" sec={DUR} fps={480} component={Main} props={{from:0,audio:false}}/>
 </>);
