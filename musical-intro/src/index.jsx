@@ -15,7 +15,7 @@ const C=({id,sec,fps,component,props})=>
 
 registerRoot(()=><>
   <C id="Main" sec={DUR} fps={60} component={Main} props={{from:0,audio:true}}/>
-  <C id="Dolores" sec={7} fps={60} component={Main} props={{from:16,audio:true}}/>
+  <C id="Dolores" sec={7.05} fps={60} component={Main} props={{from:15.93,audio:true}}/>
   <C id="DoloresOriginal" sec={5} fps={480} component={Sample} props={{actor:''}}/>
   <C id="Render" sec={DUR} fps={480} component={Main} props={{from:0,audio:false}}/>
 </>);

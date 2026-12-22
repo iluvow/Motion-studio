@@ -1,53 +1,43 @@
 import React from 'react';
-import {AbsoluteFill,random,Easing} from 'remotion';
-import {Fill,Center,Card,Letters,ramp,pose,tf,whip,back,BEAT} from '../lib';
+import {AbsoluteFill,random} from 'remotion';
+import {Fill,Center,Card,Shots,Rays,Wall,Burst,Jump,Tag,ramp,tf,back,hit,steps,alt,frac,wob} from '../lib';
 
-const C='#e0162b',C2='#6d0018',BG='#fbfbfd';
-const grad={background:`linear-gradient(180deg,${C} 25%,${C2} 95%)`,WebkitBackgroundClip:'text',color:'transparent'};
-const Plus=({t})=><svg width="1600" height="1100" style={{position:'absolute',left:-160,top:-190,transform:`rotate(${t*1.2}deg)`}}>
-  {Array.from({length:420},(_,i)=>{const big=random('b'+i)>.9,s=big?9:3.5,x=random('x'+i)*1600,y=(((random('y'+i)*1100-t*(big?30:14))%1100)+1100)%1100;
-    return <path key={i} d={`M${x-s} ${y}h${s*2}M${x} ${y-s}v${s*2}`} stroke={C} strokeWidth={s/2.2} opacity={big?.95:.55}/>})}
-</svg>;
-const Ring=({t,spin})=>{
-  const grow=ramp(t,0,.9);
-  const unit=[...'돌로레스·'],N=unit.length*5,R=390;
-  return <AbsoluteFill style={{perspective:1300,perspectiveOrigin:'50% 30%'}}>
-    <div style={{position:'absolute',left:640,top:360,transformStyle:'preserve-3d',transform:'rotateX(-9deg)'}}>
-      <svg width="1360" height="1360" style={{position:'absolute',left:-680,top:-680,overflow:'visible',transform:`translateY(105px) rotateX(90deg) scale(${grow})`}}>
-        <defs><pattern id="s" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform={`translate(${t*30},0) rotate(35)`}><rect width="8" height="20" fill={C}/></pattern></defs>
-        <circle cx="680" cy="680" r="330" fill="url(#s)" opacity={.55}/>
-        <circle cx="680" cy="680" r="440" fill="none" stroke={C} strokeWidth="38"/>
-        <circle cx="680" cy="680" r="398" fill="none" stroke={C} strokeWidth="22" strokeDasharray="12 18" strokeDashoffset={-t*70}/>
-        <circle cx="680" cy="680" r="495" fill="none" stroke={C} strokeWidth="8" strokeDasharray="420 180" strokeDashoffset={t*220}/>
-      </svg>
-      {Array.from({length:N},(_,i)=>{const a=((i/N*360+spin)%360+540)%360-180;
-        return <div key={i} style={{position:'absolute',left:-70,top:-92,width:140,textAlign:'center',fontSize:118,lineHeight:'140px',opacity:ramp(Math.abs(a),34,56,0,1,Easing.linear)*grow,transform:`rotateY(${a}deg) translateZ(${R*grow}px)`,...grad}}>{unit[i%unit.length]}</div>})}
-    </div>
-  </AbsoluteFill>;
+const C='#e0162b',D='#5a0014',W='#fff6f4',Y='#ffd23f',N='돌로레스';
+/* 소리처럼 퍼지는 파동 */
+const Waves=({b,color,w=26})=><svg width="1280" height="720" style={{position:'absolute',overflow:'visible'}}>{[0,1,2,3].map(i=>{const z=(frac(b)+i)/4;return <circle key={i} cx="640" cy="360" r={z*980} fill="none" stroke={color} strokeWidth={w*(1-z)+2} strokeDasharray={i%2?'60 26':undefined} transform={`rotate(${b*40*(i%2?1:-1)} 640 360)`}/>})}</svg>;
+/* 3D 글자 링. children 은 링 한가운데 */
+const Ring=({b,tilt,spin,ink,floor,layers=[0],R=430,size=140,center})=>{
+  const unit=[...(N+'·')],n=unit.length*5;
+  const letters=front=>layers.map((h,l)=>Array.from({length:n},(_,i)=>{const a=((i/n*360+spin*(l%2?-1:1))%360+540)%360-180;
+    if((Math.abs(a)<90)!==front)return null;
+    const j=Math.max(0,Math.sin(b*6.283-i*.8))*26;
+    return <div key={l+'_'+i} style={{position:'absolute',left:-80,top:-80,width:160,textAlign:'center',fontSize:size,lineHeight:'160px',color:front?ink:floor,transform:`rotateX(${tilt}deg) translateY(${h-j}px) rotateY(${a}deg) translateZ(${R}px)`}}>{unit[i%unit.length]}</div>}));
+  const persp={perspective:1200,perspectiveOrigin:'50% 40%'};
+  return <><AbsoluteFill style={persp}><div style={{position:'absolute',left:640,top:360,transformStyle:'preserve-3d'}}>
+      <svg width="1400" height="1400" style={{position:'absolute',left:-700,top:-700,overflow:'visible',transform:`rotateX(${tilt}deg) translateY(110px) rotateX(90deg) rotate(${b*70}deg) scale(${1+hit(b)*.18})`}}>
+        <circle cx="700" cy="700" r="500" fill="none" stroke={floor} strokeWidth="44"/><circle cx="700" cy="700" r="600" fill="none" stroke={ink} strokeWidth="60" strokeDasharray="22 40"/><circle cx="700" cy="700" r="250" fill="none" stroke={floor} strokeWidth="260" strokeDasharray="40 58" opacity=".5"/></svg>
+      {letters(false)}</div></AbsoluteFill>
+    {center}
+    <AbsoluteFill style={persp}><div style={{position:'absolute',left:640,top:360,transformStyle:'preserve-3d'}}>{letters(true)}</div></AbsoluteFill></>;
 };
-export const Dolores=({t,dur,cast})=>{
-  const [x,y,r,s]=pose(t,[[0,[0,0,0,1]],[1.25+6*BEAT-.4,[120,30,19,1.5]]],.5);
-  const spin=t*24+pose(t,[[0,[0]],[1.25+2*BEAT,[72]],[1.25+4*BEAT,[144]]],.5)[0];
-  const photo=ramp(t,4.75,5.15,0,1,whip),card=ramp(t,4.9,5.55,0,1,back),leave=ramp(t,dur-.3,dur,0,1,whip);
-  const intro=ramp(t,1,1.4,0,1,whip);
-  return <Fill bg={BG}><AbsoluteFill style={{transform:tf(leave*-1360)}}>
-    {t<5.2&&<AbsoluteFill style={{transform:tf(photo*-1400,0,0,1)}}>
-      <Plus t={t}/>
-      {t>=1&&<AbsoluteFill style={{transform:tf(x,y,r,s*(.7+.3*intro)+t*.008),opacity:intro}}>
-        <Ring t={t-1} spin={spin}/>
-        <Center style={{top:-10}}><div style={{display:'flex'}}>
-          {[...'돌로레스'].map((c,i)=>{const k=ramp(t,1.1+i*.06,1.55+i*.06,0,1,back);
-            return <div key={i} style={{position:'relative',fontSize:204,transform:tf(0,(1-k)*-200,(1-k)*(i%2?30:-30),.5+.5*k),opacity:Math.min(1,Math.max(0,k*2))}}>
-              <div style={{position:'absolute',WebkitTextStroke:'14px '+BG,color:BG}}>{c}</div>
-              <div style={{position:'relative',...grad}}>{c}</div></div>})}
-        </div></Center>
-      </AbsoluteFill>}
-      {t<1.4&&<Center style={{transform:tf(0,0,intro*40,1-intro),opacity:1-intro}}><Card base="돌로레스" k={ramp(t,.05,.55,0,1,back)} color={C} w={460} h={460} t={t}/></Center>}
-    </AbsoluteFill>}
-    {t>=4.75&&<AbsoluteFill style={{transform:tf((1-photo)*1400)}}>
-      <Plus t={t}/>
-      <Center style={{width:700}}><Letters text="돌로레스" t={t} at={5} size={150} color={C} stroke={`12px ${BG}`} style={{transform:tf(20,0,-6,1+(t-5)*.025)}}/></Center>
-      <Center style={{left:650,width:560}}><Card base={cast.dolores[0]} label={cast.dolores[0]} k={card} color={C2} w={360} h={430} tilt={4} t={t-5}/></Center>
-    </AbsoluteFill>}
-  </AbsoluteFill></Fill>;
+export const Dolores=({b,cast})=>{
+  const a=cast.dolores[0];
+  const spin=q=>steps(q,.6)*72+q*30;
+  const title=(q,size,fg,st)=><Center><Jump text={N} b={q} size={size} color={fg} stroke={`24px ${st}`}/></Center>;
+  return <Shots b={b} list={[
+    [0,q=><Fill bg={C}><Rays a={C} b={D} r={b*30} n={9}/><Waves b={q} color={Y}/><Burst q={frac(q)} seed={'d'+Math.floor(q)} color={[W,Y]}/>
+      <Center style={{transform:tf(wob(frac(q),40,5)*50,0,wob(frac(q),34,5)*9,2.4-1.4*ramp(q,0,.4)+hit(q)*.12)}}><Card base={N} color={D} w={440} h={470}/></Center></Fill>],
+    [2,q=><Fill bg={W}><Waves b={q} color={C} w={12}/><AbsoluteFill style={{transform:tf(0,40,(steps(q)%2?5:-5),.55+.5*ramp(q,0,.5,0,1,back))}}><Ring b={q} tilt={-16-hit(q)*14} spin={spin(q)} ink={C} floor="#f59aa4"/>{title(q,230,D,W)}</AbsoluteFill></Fill>],
+    /* 반전 + 기울기 + 링 2단 역회전 */
+    [6,q=><Fill bg={C}><Waves b={q} color={D} w={60}/><AbsoluteFill style={{transform:tf(alt(q,90,-90),alt(q,20,-20),alt(q,19,-17)+q*3,1.3+hit(q)*.18)}}><Ring b={q} tilt={-24} spin={spin(q)} ink={Y} floor={D} layers={[-110,90]} size={120}/>{title(q,210,'#fff',D)}</AbsoluteFill></Fill>],
+    /* 링 속을 위에서 내려다보며 소용돌이 */
+    [9,q=><Fill bg={alt(q,D,W)}><AbsoluteFill style={{transform:tf(0,0,steps(q,.6)*90+q*25,1.1+q*.12)}}><Ring b={q} tilt={-68} spin={spin(q)*1.6} ink={alt(q,Y,C)} floor={C} layers={[-190,0,190]} size={130} R={390}/></AbsoluteFill></Fill>],
+    /* 한 글자씩 귀를 때리듯 */
+    [11,q=>{const m=Math.min(3,Math.floor(q*2)),r=frac(q*2);return <Fill bg={C}><Wall text={N} color={D} size={110} x={q*700} r={9}/><Center style={{transform:tf((m-1.5)*150,0,(m%2?14:-14),2.2-1.1*ramp(r,0,.5))}}><div style={{fontSize:560,color:Y,WebkitTextStroke:`30px ${D}`,paintOrder:'stroke fill'}}>{N[m]}</div></Center></Fill>}],
+    /* 사진을 링이 감싸고 돈다 */
+    [13,q=>{const m=Math.floor(q);return <Fill bg={alt(q,W,Y)}><Rays a={alt(q,W,Y)} b={alt(q,'#ffd9d6','#ffe89a')} r={b*30} n={9}/><Waves b={q} color={C} w={20}/>
+      <AbsoluteFill style={{transform:tf(0,30,m%2?4:-4)}}><Ring b={q} tilt={-14-hit(q)*10} spin={spin(q)} ink={C} floor="#f0808c" R={500} size={130}
+        center={<Center style={{top:-120,transform:tf(0,-hit(q)*30,wob(frac(q))*8,1+hit(q)*.12)}}><Card base={a} color={D} w={330} h={390} zoom={1.05+hit(q)*.15}/></Center>}/></AbsoluteFill>
+      <Tag bg={D} size={104} style={{position:'absolute',right:50,top:60,transform:tf(0,0,7+wob(frac(q))*8,ramp(q,.2,.7,0,1,back)*(1+hit(q)*.15))}}>{a}</Tag></Fill>}],
+  ]}/>;
 };
