@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');const w=+process.argv[2];(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1440,height:1080}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+process.cwd()+'/g1.html');await p.waitForSelector('body[data-ready="1"]',{timeout:40000});
+console.log(JSON.stringify(await p.evaluate(w=>{const m={gap:[1e9],edge:[1e9]};const u=(k,v,t)=>{if(v<m[k][0])m[k]=[Math.round(v),+t.toFixed(2)]};
+for(let f=w;f<2628;f+=12){const t=f/60;step(t);const c=document.querySelector('#cd').getBoundingClientRect();
+for(const e of document.querySelectorAll('#blk .w')){if(e.style.display=='none'||+e.style.opacity<.5)continue;const r=e.getBoundingClientRect();u('edge',Math.min(r.left,1440-r.right,r.top,1080-r.bottom),t);u('gap',Math.max(r.left-c.right,c.left-r.right,r.top-c.bottom,c.top-r.bottom),t)}}return m},w)));await b.close()})()
