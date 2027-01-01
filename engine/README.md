@@ -4,6 +4,7 @@
 - mk.py     : sync.json + 음원 → data.js, g*.html
 - al.py     : 보컬 단어 정렬 / asr.py : 음성 인식 / gap.js : 글자-CD 간격 검사
 - build_disc.py 커버 → cd/disc.png, cd/rim.png + case.png = CD 케이스
-- cam.json  : 이전 작품에서 추적한 카메라 흔들림
+- loop.json : 참고 영상에서 잰 카메라 한 바퀴(위치·크기·기울기). 가사와 CD가 함께 가까워졌다 멀어지고 기울기만 따로. 세기 `AMP`, 주기 `TC`
+- analysis/ : 케이스 틀 추적과 움직임 비교 도구
 
 곡마다 필요한 것: full.wav(demucs로 보컬 분리), sync.json, cd/disc.png

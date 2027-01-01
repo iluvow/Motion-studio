@@ -20,8 +20,8 @@
 const $=i=>document.getElementById(i),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},eo=x=>1-Math.pow(1-cl(x),4),hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
 const LD=.03,X0=118,CY0=500,{E,TW,EN,KO,FMAX,KFS,AMP,BG,CAM}=CFG;   // EN/KO: [글꼴, 굵기, 자간]
 const cv=document.createElement('canvas').getContext('2d'),mw=(t,F,s)=>{cv.font=`${F[1]} 100px '${F[0]}'`;return(cv.measureText(t).width/100+F[2]*t.length)*s};
-const spline=(a,ph)=>{const N=a.length,i=Math.floor(ph),f=ph-i,g=j=>a[((i+j)%N+N)%N],p=g(-1),q=g(0),r=g(1),s=g(2);return .5*(2*q+(r-p)*f+(2*p-5*q+4*r-s)*f*f+(3*q-p-3*r+s)*f*f*f)};
-const cam=t=>({x:spline(CAM.x,t*CAM.fps)*1440,y:spline(CAM.y,t*CAM.fps)*1080,r:.55*Math.sin(t*.83+1)+.3*Math.sin(t*1.9),s:.018*Math.sin(t*.71)+.012*Math.sin(t*1.63+2)});
+// 참고 영상에서 잰 카메라 한 바퀴: [x%, y%, ln(크기), 기울기°]의 푸리에 계수
+const TC=CFG.TC||3.7,loop=(c,t)=>{const o=[0,0,0,0];c.forEach((r,i)=>{const k=(i>>1)+1,g=(i%2?Math.sin:Math.cos)(2*Math.PI*k*t/TC);r.forEach((v,j)=>o[j]+=v*g*AMP)});return{x:o[0]*14.4,y:o[1]*10.8,s:Math.exp(o[2]),r:o[3]}};
 const L=[];let fid=0;
 const SW=CFG.SW||[],XM=1440-X0-TW,DUR=.8,eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const sideAt=t=>SW.filter(s=>t>=s-LD).length%2;            // 가사 쪽 (0=왼쪽)
@@ -43,11 +43,11 @@ function build(){KD.forEach(l=>{
  L.forEach((l,i)=>l.end=Math.min(i+1<L.length?L[i+1].s:E,Math.max(...l.it.map(w=>w.s))+2.2))}
 window.step=t=>{
  [...$('bg').children].forEach((e,i)=>{const b=BG[i];e.style.transform=`translate(${b[1]-b[3]+70*Math.sin(t*.31+i*1.9)}px,${b[2]-b[3]+55*Math.cos(t*.27+i*2.3)}px)`});
- const c1=cam(t*1.17),c2=cam(t*1.17+7.3),M=cdMove(t),T=sideAt(t),bl=M.v*.3;
+ const c1=loop(CAM.cd,t),c2=loop(CAM.tx,t),M=cdMove(t),T=sideAt(t),bl=M.v*.3;
  $('sbn').setAttribute('stdDeviation',bl.toFixed(2)+' 0');$('cg').style.filter=bl>.4?'url(#sb)':'none';
  $('tg').style.transformOrigin=(T?1000:400)+'px 500px';
- $('cg').style.transform=`perspective(1500px) translate(${M.dx+2.05*AMP*c1.x}px,${2.45*AMP*c1.y}px) rotateY(${-19+38*M.u+AMP*c1.x*.09}deg) rotateX(${-AMP*c1.y*.1}deg) rotate(${.6+AMP*c1.r}deg) scale(${1+AMP*c1.s})`;
- $('tg').style.transform=`perspective(1200px) translate(${1.25*AMP*c2.x}px,${1.4*AMP*c2.y}px) rotateY(${(T?-14:14)+AMP*c2.x*.1}deg) rotateX(${-AMP*c2.y*.1}deg) rotate(${(T?-1.2:1.2)+AMP*c2.r}deg) scale(${1+AMP*c2.s})`;
+ $('cg').style.transform=`perspective(1500px) translate(${M.dx+c1.x}px,${c1.y}px) rotate(${.6+c1.r}deg) scale(${c1.s}) rotateY(${-19+38*M.u+c1.x*.05}deg)`;
+ $('tg').style.transform=`perspective(1200px) translate(${c2.x}px,${c2.y}px) rotate(${(T?-1.2:1.2)+c2.r}deg) scale(${c2.s}) rotateY(${(T?-14:14)+c2.x*.05}deg)`;
  const de=eo((t-.05)/.95),sp=540*(1-de)+t*95;
  document.querySelectorAll('.disc').forEach(d=>{d.style.transform=`translateY(${-(1-de)*820}px) rotate(${sp}deg)`;d.style.filter=de<.98?`blur(${7*(1-de)}px)`:'none'});$('rf').style.opacity=.26*de;
  const v=ENVD[cl(Math.round(t*100),0,ENVD.length-1)]||0,fr=Math.floor(t*30);
